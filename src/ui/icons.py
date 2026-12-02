@@ -35,5 +35,6 @@ class QIcons:
 
     USER = load_icon("user.svg")
     EYE = load_icon("eye.svg")
+    HEART = load_icon("heart.svg")
 
     LOADER = load_icon("loader.svg")

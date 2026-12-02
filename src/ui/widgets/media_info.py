@@ -1,4 +1,5 @@
 from PySide6.QtCore import Qt
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
 from ui.icons import QIcons
@@ -67,49 +68,45 @@ class MediaInfo(QFrame):
         metadata_layout.setAlignment(Qt.AlignmentFlag.AlignVCenter)
 
         # Channel
-        channel_icon = QLabel()
-        channel_icon.setPixmap(QIcons.USER.pixmap(16, 16))
-
         self.channel_label = QLabel()
-        self.channel_label.setObjectName("media-info__metadata")
-
-        channel_layout = QHBoxLayout()
-        channel_layout.setContentsMargins(0, 0, 0, 0)
-        channel_layout.setSpacing(5)
-        channel_layout.setAlignment(Qt.AlignmentFlag.AlignVCenter)
-
-        channel_layout.addWidget(channel_icon)
-        channel_layout.addWidget(self.channel_label)
-
-        self.channel_widget = QWidget()
-        self.channel_widget.setLayout(channel_layout)
+        self.channel_widget = self._create_metadata_widget(QIcons.USER, self.channel_label)
 
         # Views
-        views_icon = QLabel()
-        views_icon.setPixmap(QIcons.EYE.pixmap(16, 16))
-
         self.views_label = QLabel()
-        self.views_label.setObjectName("media-info__metadata")
+        self.views_widget = self._create_metadata_widget(QIcons.EYE, self.views_label)
 
-        views_layout = QHBoxLayout()
-        views_layout.setContentsMargins(0, 0, 0, 0)
-        views_layout.setSpacing(5)
-        views_layout.setAlignment(Qt.AlignmentFlag.AlignVCenter)
-
-        views_layout.addWidget(views_icon)
-        views_layout.addWidget(self.views_label)
-
-        self.views_widget = QWidget()
-        self.views_widget.setLayout(views_layout)
+        # Likes
+        self.likes_label = QLabel()
+        self.likes_widget = self._create_metadata_widget(QIcons.HEART, self.likes_label)
 
         # Layout
         metadata_layout.addWidget(self.channel_widget)
         metadata_layout.addWidget(self.views_widget)
+        metadata_layout.addWidget(self.likes_widget)
         metadata_layout.addStretch()
 
         return metadata_layout
 
-    def set_video_info(self, info: dict) -> None:
+    def _create_metadata_widget(self, icon: QIcon, label: QLabel) -> QWidget:
+        logo = QLabel()
+        logo.setPixmap(icon.pixmap(16, 16))
+
+        label.setObjectName("media-info__metadata")
+
+        layout = QHBoxLayout()
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(5)
+        layout.setAlignment(Qt.AlignmentFlag.AlignVCenter)
+
+        layout.addWidget(logo)
+        layout.addWidget(label)
+
+        widget = QWidget()
+        widget.setLayout(layout)
+
+        return widget
+
+    def set_info(self, info: dict) -> None:
         if not info:
             self.hide()
             return
@@ -118,9 +115,10 @@ class MediaInfo(QFrame):
 
         self.thumbnail.load(info.get("thumbnail"))
         self._set_duration(info.get("duration"))
-        self._set_title(info.get("title"))
+        self._set_title(info.get("title") or info.get("fulltitle"))
         self._set_channel(info.get("channel") or info.get("uploader"))
         self._set_views(info.get("view_count"))
+        self._set_likes(info.get("like_count"))
 
     def _set_duration(self, seconds: int) -> None:
         duration = seconds_to_time(seconds)
@@ -148,6 +146,13 @@ class MediaInfo(QFrame):
         else:
             self.views_widget.show()
             self.views_label.setText(f"{views:,}".replace(",", " "))
+
+    def _set_likes(self, likes: int) -> None:
+        if likes is None:
+            self.likes_widget.hide()
+        else:
+            self.likes_widget.show()
+            self.likes_label.setText(f"{likes:,}".replace(",", " "))
 
     def _update_duration_position(self) -> None:
         margin = 6

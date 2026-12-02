@@ -30,7 +30,7 @@ pip install pipreqs
 pipreqs . --force --ignore ".venv"
 ```
 
-## ⚠️ Disclaimer
+##
 
 > [!WARNING]
 >

@@ -25,7 +25,7 @@ def time_to_seconds(time: str, default: int = 0) -> int:
         return default
 
 
-def seconds_to_time(seconds: int, default: str = "--:--") -> str:
+def seconds_to_time(seconds: int, default: str | None = None) -> str | None:
     if not seconds:
         return default
 

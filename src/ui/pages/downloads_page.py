@@ -36,7 +36,7 @@ class DownloadsPage(BasePage):
         self.downloader.start()
 
     def on_info_loaded(self, info: dict) -> None:
-        self.media_info.set_video_info(info)
+        self.media_info.set_info(info)
 
     def on_finished(self) -> None:
         self.search_input.set_loading(False)
