@@ -69,11 +69,16 @@ source .venv/Scripts/activate    # bash
       "source.organizeImports": "explicit"
     }
   },
+  "[qss]": {
+    "editor.defaultFormatter": "esbenp.prettier-vscode",
+    "prettier.tabWidth": 2,
+    "editor.tabSize": 2
+  },
   "ruff.lineLength": 125,
   "ruff.organizeImports": true,
   "ruff.configuration": {
     "lint": {
-      "ignore": ["BLE001", "D202", "UP035", "UP045", "TRY002", "PLW1510"],
+      "ignore": ["BLE001", "D202", "UP035", "TRY002", "PLW1510"],
       "isort": {
         "lines-after-imports": 2
       }

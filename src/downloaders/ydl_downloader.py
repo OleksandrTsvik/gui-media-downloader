@@ -7,12 +7,15 @@ from PySide6.QtCore import QThread, Signal
 
 
 class YdlDownloader(QThread):
-    qualities_ready = Signal(object, str)
-    progress_changed = Signal(float, str, str)
-    status_changed = Signal(str)
-    download_complete = Signal(str)
-    error_occurred = Signal(str)
+    infoLoaded = Signal(dict)
+    qualitiesLoaded = Signal(object, str)
+    progressChanged = Signal(float, str, str)
+    statusChanged = Signal(str)
+    downloadFinished = Signal(str)
+    errorOccurred = Signal(str)
     cancelled = Signal()
+
+    cancel_event = threading.Event()
 
     def __init__(
         self,
@@ -27,7 +30,6 @@ class YdlDownloader(QThread):
         self.mode = mode
         self.output_dir = output_dir
         self.quality = quality
-        self.cancel_event = threading.Event()
 
     def run(self) -> None:
         try:
@@ -42,13 +44,13 @@ class YdlDownloader(QThread):
             if self.cancel_event.is_set():
                 self.cancelled.emit()
             else:
-                self.error_occurred.emit(str(e))
+                self.errorOccurred.emit(str(e))
 
     def cancel(self) -> None:
         self.cancel_event.set()
 
     def get_video_info(self) -> None:
-        self.status_changed.emit("Отримання інформації про відео...")
+        self.statusChanged.emit("Отримання інформації про відео...")
 
         options = {
             "quiet": True,
@@ -64,6 +66,8 @@ class YdlDownloader(QThread):
             self.cancelled.emit()
             return
 
+        self.infoLoaded.emit(info)
+
         title = info.get("title") or info.get("fulltitle") or "Unknown video"
 
         heights = {
@@ -74,8 +78,8 @@ class YdlDownloader(QThread):
 
         qualities = ["best"] + [str(height) for height in sorted(heights, reverse=True)]
 
-        self.qualities_ready.emit(qualities, title)
-        self.status_changed.emit("Інформацію про відео отримано.")
+        self.qualitiesLoaded.emit(qualities, title)
+        self.statusChanged.emit("Інформацію про відео отримано.")
 
     def download_video(self) -> None:
         os.makedirs(self.output_dir, exist_ok=True)
@@ -92,7 +96,7 @@ class YdlDownloader(QThread):
             "progress_hooks": [self.progress_hook],
         }
 
-        self.status_changed.emit("Початок завантаження...")
+        self.statusChanged.emit("Початок завантаження...")
 
         with yt_dlp.YoutubeDL(options) as ydl:
             ydl.download([self.url])
@@ -101,7 +105,7 @@ class YdlDownloader(QThread):
             self.cancelled.emit()
             return
 
-        self.download_complete.emit(self.output_dir)
+        self.downloadFinished.emit(self.output_dir)
 
     def get_format_selector(self) -> str:
         if self.quality == "best":
@@ -129,6 +133,6 @@ class YdlDownloader(QThread):
                 speed_text = f"{speed / 1024 / 1024:.2f} MB/s" if speed else "Calculating..."
                 eta_text = f"{eta} сек." if eta is not None else "Calculating..."
 
-                self.progress_changed.emit(percent, speed_text, eta_text)
+                self.progressChanged.emit(percent, speed_text, eta_text)
             case "finished":
-                self.status_changed.emit("Обробка відео та об'єднання аудіо...")
+                self.statusChanged.emit("Обробка відео та об'єднання аудіо...")

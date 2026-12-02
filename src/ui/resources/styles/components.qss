@@ -53,3 +53,91 @@ QProgressBar::chunk {
   border-radius: 4px;
   background-color: #22d3ee;
 }
+
+/* ===== SearchInput ===== */
+#search-input__input {
+	padding: 11px 38px 11px 14px;
+	font-size: 13px;
+}
+
+#search-input__search-button,
+#search-input__paste-button {
+	border-radius: 9px;
+	padding: 0;
+	width: 42px;
+	height: 42px;
+}
+
+#search-input__search-button {
+	border: none;
+	background-color: #8B5CF6;
+}
+
+#search-input__paste-button {
+	border: 1px solid #332A42;
+	background-color: #211B2D;
+}
+
+#search-input__search-button:hover {
+	background-color: #A78BFA;
+}
+
+#search-input__paste-button:hover {
+	border-color: #8B5CF6;
+	background-color: #332A42;
+}
+
+#search-input__search-button:pressed {
+	background-color: #7C3AED;
+}
+
+#search-input__paste-button:pressed {
+	background-color: #171320;
+}
+
+#search-input__search-button:disabled {
+  background-color: #171320;
+}
+
+#search-input__paste-button:disabled {
+	border-color: #171320;
+  background-color: #171320;
+}
+
+/* ===== MediaInfo ===== */
+#media-info {
+  border: 1px solid #332A42;
+  border-radius: 12px;
+  background-color: #171320;
+}
+
+#media-info__thumbnail {
+  border: none;
+  border-radius: 8px;
+  background-color: #211B2D;
+  color: #71677F;
+  font-size: 11px;
+}
+
+#media-info__title {
+  background: transparent;
+  color: #F4F0FA;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+#media-info__metadata {
+  background: transparent;
+  color: #A49AAF;
+  font-size: 11px;
+}
+
+#media-info__duration {
+  border: none;
+  border-radius: 4px;
+  background-color: #ff0d0b14;
+  padding: 3px 6px;
+  color: #F4F0FA;
+  font-weight: 600;
+  font-size: 11px;
+}

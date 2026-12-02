@@ -8,6 +8,10 @@ QComboBox {
   color: #f4f0fa;
 }
 
+QLineEdit:focus {
+	border-color: #8B5CF6;
+}
+
 /* ===== QComboBox ===== */
 QComboBox QListView {
   border: 1px solid #332a42;

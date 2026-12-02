@@ -19,9 +19,21 @@ class QIcons:
     SIDEBAR_EXPAND = load_icon("arrow-left-to-line.svg")
     SIDEBAR_COLLAPSE = load_icon("arrow-right-to-line.svg")
 
+    DOWNLOAD = load_icon("download.svg")
+    HISTORY = load_icon("history.svg")
+
     VIDEO = load_icon("video.svg")
     MUSIC = load_icon("music.svg")
 
     YOUTUBE = load_icon("youtube.svg")
     INSTAGRAM = load_icon("instagram.svg")
     TIKTOK = load_icon("tiktok.svg")
+
+    CLEAR = load_icon("x.svg")
+    SEARCH = load_icon("search.svg")
+    CLIPBOARD = load_icon("clipboard.svg")
+
+    USER = load_icon("user.svg")
+    EYE = load_icon("eye.svg")
+
+    LOADER = load_icon("loader.svg")

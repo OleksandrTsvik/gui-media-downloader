@@ -143,11 +143,11 @@ class VideoPage(BasePage):
 
         self.downloader = YdlDownloader(url=url, mode="info")
 
-        self.downloader.qualities_ready.connect(self.on_qualities_ready)
-        self.downloader.status_changed.connect(self.status_label.setText)
+        self.downloader.qualitiesLoaded.connect(self.on_qualities_loaded)
+        self.downloader.statusChanged.connect(self.status_label.setText)
         self.downloader.cancelled.connect(self.on_cancelled)
-        self.downloader.error_occurred.connect(self.on_error)
-        self.downloader.finished.connect(self.on_worker_finished)
+        self.downloader.errorOccurred.connect(self.on_error)
+        self.downloader.finished.connect(self.on_finished)
 
         self.downloader.start()
 
@@ -180,16 +180,16 @@ class VideoPage(BasePage):
             quality=quality,
         )
 
-        self.downloader.progress_changed.connect(self.update_progress)
-        self.downloader.status_changed.connect(self.status_label.setText)
-        self.downloader.download_complete.connect(self.on_download_complete)
-        self.downloader.error_occurred.connect(self.on_error)
+        self.downloader.progressChanged.connect(self.on_progress_changed)
+        self.downloader.statusChanged.connect(self.status_label.setText)
+        self.downloader.downloadFinished.connect(self.on_download_finished)
+        self.downloader.errorOccurred.connect(self.on_error)
         self.downloader.cancelled.connect(self.on_cancelled)
-        self.downloader.finished.connect(self.on_worker_finished)
+        self.downloader.finished.connect(self.on_finished)
 
         self.downloader.start()
 
-    def update_progress(self, percent: float, speed: str, eta: str) -> None:
+    def on_progress_changed(self, percent: float, speed: str, eta: str) -> None:
         self.progress_bar.setValue(int(percent))
         self.speed_label.setText(f"Швидкість: {speed}")
         self.eta_label.setText(f"Залишилося: {eta}")
@@ -209,7 +209,7 @@ class VideoPage(BasePage):
         self.folder_button.setEnabled(not busy)
         self.quality_combobox.setEnabled(not busy and self.quality_combobox.count() > 0)
 
-    def on_qualities_ready(self, qualities: list[str], title: str) -> None:
+    def on_qualities_loaded(self, qualities: list[str], title: str) -> None:
         self.video_title = title
 
         self.video_info_label.setText(f"Назва: {title}")
@@ -224,7 +224,7 @@ class VideoPage(BasePage):
         self.quality_combobox.setEnabled(True)
         self.download_button.setEnabled(True)
 
-    def on_download_complete(self, folder: str) -> None:
+    def on_download_finished(self, folder: str) -> None:
         self.progress_bar.setValue(100)
         self.status_label.setText("Завантаження успішно завершено!")
 
@@ -241,7 +241,7 @@ class VideoPage(BasePage):
         self.status_label.setText("Виникла помилка.")
         QMessageBox.critical(self, "Помилка", message)
 
-    def on_worker_finished(self) -> None:
+    def on_finished(self) -> None:
         self.set_busy(False)
         self.downloader = None
 

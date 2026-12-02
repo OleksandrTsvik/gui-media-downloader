@@ -32,10 +32,12 @@ pipreqs . --force --ignore ".venv"
 
 ## ⚠️ Disclaimer
 
-This project is in no way affiliated with, authorized, maintained, or endorsed by YouTube, Google, Meta (including Facebook and Instagram), TikTok, or any other third-party platforms or their affiliates and subsidiaries. It is an independent and unofficial project. Use it at your own risk.
-
-This project is intended for downloading content that you own, have permission to download, or that is otherwise legally available for download. Users are solely responsible for ensuring that their use of this software complies with the Terms of Service of the respective platforms, applicable copyright laws, and other relevant regulations.
-
-The developers do not encourage or condone copyright infringement, unauthorized distribution, or any misuse of this software.
-
-This project is licensed under the MIT License. Refer to the [LICENSE](LICENSE) file for more information.
+> [!WARNING]
+>
+> This project is in no way affiliated with, authorized, maintained, or endorsed by YouTube, Google, Meta (including Facebook and Instagram), TikTok, or any other third-party platforms or their affiliates and subsidiaries. It is an independent and unofficial project. Use it at your own risk.
+>
+> This project is intended for downloading content that you own, have permission to download, or that is otherwise legally available for download. Users are solely responsible for ensuring that their use of this software complies with the Terms of Service of the respective platforms, applicable copyright laws, and other relevant regulations.
+>
+> The developers do not encourage or condone copyright infringement, unauthorized distribution, or any misuse of this software.
+>
+> This project is licensed under the MIT License. Refer to the [LICENSE](LICENSE) file for more information.

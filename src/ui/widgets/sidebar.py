@@ -1,20 +1,12 @@
 from PySide6.QtCore import QEasingCurve, QPropertyAnimation, QSize, Signal
-from PySide6.QtWidgets import (
-    QFrame,
-    QHBoxLayout,
-    QLabel,
-    QPushButton,
-    QSizePolicy,
-    QVBoxLayout,
-    QWidget,
-)
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QVBoxLayout, QWidget
 
 from models import NavItem
 from ui import QIcons
 
 
 class Sidebar(QFrame):
-    page_changed = Signal(int)
+    pageChanged = Signal(int)
     buttons: list[QPushButton]
 
     EXPANDED_WIDTH = 220
@@ -32,27 +24,27 @@ class Sidebar(QFrame):
         self._init_animation()
         self._init_ui()
 
-    def _init_widget(self):
+    def _init_widget(self) -> None:
         self.setObjectName("sidebar")
 
         self.setMinimumWidth(0)
-        self.setMaximumWidth(self.EXPANDED_WIDTH)
+        self.setMaximumWidth(self.COLLAPSED_WIDTH if self.is_collapsed else self.EXPANDED_WIDTH)
 
-    def _init_animation(self):
+    def _init_animation(self) -> None:
         self.animation = QPropertyAnimation(self, b"maximumWidth", self)
         self.animation.setDuration(250)
         self.animation.setEasingCurve(QEasingCurve.Type.InOutCubic)
 
-    def _init_ui(self):
+    def _init_ui(self) -> None:
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
 
-        header = self.create_header()
+        header = self._create_header()
         layout.addWidget(header)
 
         for index, nav_item in enumerate(self.navigation_items):
-            button = self.create_navigation_button(nav_item, index)
+            button = self._create_nav_button(nav_item, index)
 
             layout.addWidget(button)
             self.buttons.append(button)
@@ -61,7 +53,7 @@ class Sidebar(QFrame):
 
         self.set_active_page(0)
 
-    def create_header(self) -> QWidget:
+    def _create_header(self) -> QWidget:
         header = QWidget()
         header.setObjectName("sidebar__header")
 
@@ -70,47 +62,25 @@ class Sidebar(QFrame):
         layout.setSpacing(8)
         layout.setSizeConstraint(QHBoxLayout.SizeConstraint.SetFixedSize)
 
-        # Toggle button
-        self.toggle_button = QPushButton()
-        self.toggle_button.setObjectName("sidebar__toggle-button")
-        self.toggle_button.setIconSize(QSize(18, 18))
-        self.toggle_button.setFixedSize(32, 32)
+        self.toggle_button = self._create_toggle_button()
+        self._update_toggle_icon()
 
-        self.update_toggle_icon()
-
-        self.toggle_button.clicked.connect(self.toggle_sidebar)
+        title = self._create_title()
 
         layout.addWidget(self.toggle_button)
-
-        # Title
-        title = QLabel("Media Downloader")
-        title.setObjectName("sidebar__title")
-
         layout.addWidget(title)
 
         return header
 
-    def create_navigation_button(self, nav_item: NavItem, index: int) -> QPushButton:
-        button = QPushButton(nav_item.title)
-        button.setObjectName("sidebar__nav-button")
+    def _create_toggle_button(self) -> QPushButton:
+        toggle_button = QPushButton()
+        toggle_button.setObjectName("sidebar__toggle-button")
+        toggle_button.setIconSize(QSize(18, 18))
+        toggle_button.setFixedSize(32, 32)
 
-        button.setIcon(nav_item.qicon)
-        button.setIconSize(QSize(20, 20))
+        toggle_button.clicked.connect(self.toggle_sidebar)
 
-        button.setCheckable(True)
-        button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-
-        button.clicked.connect(lambda checked=False, i=index: self._on_click(i))
-
-        return button
-
-    def _on_click(self, index: int):
-        self.set_active_page(index)
-        self.page_changed.emit(index)
-
-    def set_active_page(self, index: int):
-        for i, button in enumerate(self.buttons):
-            button.setChecked(i == index)
+        return toggle_button
 
     def toggle_sidebar(self):
         self.is_collapsed = not self.is_collapsed
@@ -126,7 +96,35 @@ class Sidebar(QFrame):
         self.animation.start()
 
         # Update toggle icon
-        self.update_toggle_icon()
+        self._update_toggle_icon()
 
-    def update_toggle_icon(self):
+    def _create_title(self) -> QLabel:
+        title = QLabel("Media Downloader")
+        title.setObjectName("sidebar__title")
+
+        return title
+
+    def _create_nav_button(self, nav_item: NavItem, index: int) -> QPushButton:
+        button = QPushButton(nav_item.title)
+        button.setObjectName("sidebar__nav-button")
+
+        button.setIcon(nav_item.qicon)
+        button.setIconSize(QSize(20, 20))
+
+        button.setCheckable(True)
+        button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+
+        button.clicked.connect(lambda checked=False, i=index: self._on_click_nav_button(i))
+
+        return button
+
+    def _on_click_nav_button(self, index: int):
+        self.set_active_page(index)
+        self.pageChanged.emit(index)
+
+    def set_active_page(self, index: int):
+        for i, button in enumerate(self.buttons):
+            button.setChecked(i == index)
+
+    def _update_toggle_icon(self):
         self.toggle_button.setIcon(QIcons.SIDEBAR_COLLAPSE if self.is_collapsed else QIcons.SIDEBAR_EXPAND)

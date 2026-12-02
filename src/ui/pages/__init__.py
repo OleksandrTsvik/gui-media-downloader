@@ -1,8 +1,10 @@
-from .instagram_page import InstagramPage
+from .downloads_page import DownloadsPage
+from .history_page import HistoryPage
 from .video_page import VideoPage
 
 
 __all__ = [
-    "InstagramPage",
+    "DownloadsPage",
+    "HistoryPage",
     "VideoPage",
 ]

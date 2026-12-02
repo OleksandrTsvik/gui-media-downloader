@@ -30,7 +30,7 @@ class MainWindow(QMainWindow):
         layout.setSpacing(0)
 
         # Sidebar
-        sidebar = Sidebar(self.navigation_items)
+        sidebar = Sidebar(self.navigation_items, is_collapsed=True)
         layout.addWidget(sidebar)
 
         # Pages
@@ -42,7 +42,7 @@ class MainWindow(QMainWindow):
         layout.addWidget(pages)
 
         # Navigation
-        sidebar.page_changed.connect(pages.setCurrentIndex)
+        sidebar.pageChanged.connect(pages.setCurrentIndex)
 
         # Cursor pointer
         for button in self.findChildren(QAbstractButton):
