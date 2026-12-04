@@ -1,5 +1,7 @@
+from PySide6.QtWidgets import QVBoxLayout
+
 from downloaders.ydl_downloader import YdlDownloader
-from ui.widgets import MediaInfo, SearchInput
+from ui.widgets import MediaInfo, MediaOptions, SearchInput
 from utils import is_url
 
 from .base_page import BasePage
@@ -10,10 +12,19 @@ class DownloadsPage(BasePage):
         super().__init__()
 
         self.search_input = SearchInput(placeholder="Paste video or media URL ...")
+
+        media_layout = QVBoxLayout(self)
+        media_layout.setSpacing(8)
+
         self.media_info = MediaInfo()
+        self.media_options = MediaOptions()
+
+        media_layout.addWidget(self.media_info)
+        media_layout.addWidget(self.media_options)
 
         self.content_layout.addWidget(self.search_input)
-        self.content_layout.addWidget(self.media_info)
+        self.content_layout.addLayout(media_layout)
+        self.content_layout.addStretch()
 
         self.search_input.searchRequested.connect(self.on_search)
 
@@ -37,6 +48,8 @@ class DownloadsPage(BasePage):
 
     def on_info_loaded(self, info: dict) -> None:
         self.media_info.set_info(info)
+        self.media_options.set_media_info(info)
+        self.media_options.set_available_codecs(info)
 
     def on_finished(self) -> None:
         self.search_input.set_loading(False)

@@ -17,6 +17,8 @@ class MediaInfo(QFrame):
         self._init_ui()
 
     def _init_ui(self) -> None:
+        self.hide()
+
         main_layout = QHBoxLayout(self)
         main_layout.setContentsMargins(14, 14, 14, 14)
         main_layout.setSpacing(20)
@@ -27,8 +29,6 @@ class MediaInfo(QFrame):
 
         main_layout.addWidget(self.thumbnail)
         main_layout.addLayout(info_layout, 1)
-
-        self.hide()
 
     def _create_thumbnail(self) -> Thumbnail:
         thumbnail = Thumbnail(placeholder="No preview")

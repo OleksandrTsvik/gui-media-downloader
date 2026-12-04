@@ -1,6 +1,6 @@
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QAbstractButton, QHBoxLayout, QMainWindow, QStackedWidget, QWidget
+from PySide6.QtWidgets import QAbstractButton, QComboBox, QHBoxLayout, QMainWindow, QStackedWidget, QWidget
 
 from models import NavItem
 
@@ -47,3 +47,6 @@ class MainWindow(QMainWindow):
         # Cursor pointer
         for button in self.findChildren(QAbstractButton):
             button.setCursor(Qt.CursorShape.PointingHandCursor)
+
+        for combo_box in self.findChildren(QComboBox):
+            combo_box.setCursor(Qt.CursorShape.PointingHandCursor)

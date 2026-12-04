@@ -22,13 +22,6 @@ class QIcons:
     DOWNLOAD = load_icon("download.svg")
     HISTORY = load_icon("history.svg")
 
-    VIDEO = load_icon("video.svg")
-    MUSIC = load_icon("music.svg")
-
-    YOUTUBE = load_icon("youtube.svg")
-    INSTAGRAM = load_icon("instagram.svg")
-    TIKTOK = load_icon("tiktok.svg")
-
     CLEAR = load_icon("x.svg")
     SEARCH = load_icon("search.svg")
     CLIPBOARD = load_icon("clipboard.svg")
@@ -37,4 +30,13 @@ class QIcons:
     EYE = load_icon("eye.svg")
     HEART = load_icon("heart.svg")
 
+    VIDEO = load_icon("video.svg")
+    AUDIO = load_icon("audio.svg")
+    FOLDER_OPEN = load_icon("folder-open.svg")
+
     LOADER = load_icon("loader.svg")
+
+    MUSIC = load_icon("music.svg")
+    YOUTUBE = load_icon("youtube.svg")
+    INSTAGRAM = load_icon("instagram.svg")
+    TIKTOK = load_icon("tiktok.svg")

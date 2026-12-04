@@ -56,7 +56,7 @@ QProgressBar::chunk {
 
 /* ===== SearchInput ===== */
 #search-input__input {
-	padding: 11px 38px 11px 14px;
+	padding: 11px 6px 11px 14px;
 	font-size: 13px;
 }
 
@@ -134,10 +134,61 @@ QProgressBar::chunk {
 
 #media-info__duration {
   border: none;
-  border-radius: 4px;
+  border-radius: 5px;
   background-color: #ff0d0b14;
   padding: 3px 6px;
   color: #F4F0FA;
   font-weight: 600;
   font-size: 11px;
+}
+
+/* ===== MediaOptions ===== */
+#media-options {
+  background-color: #171320;
+  border: 1px solid #332A42;
+  border-radius: 12px;
+}
+
+#media-options__path-button {
+  color: #A49AAF;
+  padding: 8px;
+	border: 1px solid #332A42;
+	background-color: #211B2D;
+  font-weight: 500;
+}
+
+#media-options__path-button:hover {
+	background-color: #332A42;
+}
+
+#media-options__path-button:pressed {
+	background-color: #171320;
+}
+
+/* ===== Segmented ===== */
+#segmented {
+  background-color: #211B2D;
+  border: 1px solid #332A42;
+  border-radius: 5px;
+}
+
+#segmented__button {
+  color: #A49AAF;
+  background-color: transparent;
+  border: none;
+  border-radius: 4px;
+  padding: 5px 8px;
+  spacing: 7px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+#segmented__button:hover:!checked {
+  color: #F4F0FA;
+  background-color: #332A42;
+}
+
+#segmented__button:checked {
+  color: #F4F0FA;
+  background-color: #171320;
 }
