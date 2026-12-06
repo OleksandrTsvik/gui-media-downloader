@@ -1,31 +1,41 @@
-from typing import Any
+from dataclasses import dataclass
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QButtonGroup, QFrame, QHBoxLayout, QToolButton
 
 
-class Segmented(QFrame):
+@dataclass
+class SegmentedOption[TValue]:
+    label: str
+    value: TValue
+    icon: QIcon | None = None
+
+
+class Segmented[TValue](QFrame):
     valueChanged = Signal(object)
 
     def __init__(
         self,
-        options: list[dict[str, Any]] | None = None,
-        default_value: Any = None,
+        options: list[SegmentedOption[TValue]] | None = None,
+        default_value: TValue | None = None,
         parent=None,
     ):
         super().__init__(parent)
 
-        self.setObjectName("segmented")
-
-        self._options = []
-        self._buttons: list[QToolButton] = []
-        self._current_value = None
-
+        self._init_state()
+        self._init_widget()
         self._init_ui()
 
-        if options:
-            self.set_options(options, default_value)
+        self.set_options(options, default_value)
+
+    def _init_widget(self) -> None:
+        self.setObjectName("segmented")
+
+    def _init_state(self):
+        self._options: list[SegmentedOption[TValue]] = []
+        self._buttons: list[QToolButton] = []
+        self._current_value = None
 
     def _init_ui(self) -> None:
         self._layout = QHBoxLayout(self)
@@ -37,7 +47,10 @@ class Segmented(QFrame):
 
         self._button_group.idClicked.connect(self._on_button_clicked)
 
-    def set_options(self, options: list[dict[str, Any]], default_value: Any = None) -> None:
+    def set_options(self, options: list[SegmentedOption[TValue]], default_value: TValue | None = None) -> None:
+        if not options:
+            return
+
         self._clear_options()
         self._options = options
 
@@ -55,23 +68,20 @@ class Segmented(QFrame):
 
         selected_value = default_value
 
-        if not any(option["value"] == selected_value for option in options):
-            selected_value = options[0]["value"]
+        if not any(option.value == selected_value for option in options):
+            selected_value = options[0].value
 
         self.set_current_value(selected_value, emit=False)
 
-    def _create_button(self, option: dict[str, Any]) -> QToolButton:
+    def _create_button(self, option: SegmentedOption[TValue]) -> QToolButton:
         button = QToolButton()
 
         button.setObjectName("segmented__button")
-        button.setText(option["label"])
+        button.setText(option.label)
         button.setCheckable(True)
 
-        icon = option.get("icon")
-
-        if icon:
-            button.setIcon(icon if isinstance(icon, QIcon) else QIcon(icon))
-
+        if option.icon:
+            button.setIcon(option.icon)
             button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         else:
             button.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextOnly)
@@ -91,17 +101,17 @@ class Segmented(QFrame):
         if button_id < 0 or button_id >= len(self._options):
             return
 
-        value = self._options[button_id]["value"]
+        value = self._options[button_id].value
 
         self._current_value = value
         self.valueChanged.emit(value)
 
-    def current_value(self) -> None:
+    def current_value(self) -> TValue:
         return self._current_value
 
-    def set_current_value(self, value: Any, emit=True) -> None:
+    def set_current_value(self, value: TValue, emit=True) -> None:
         for index, option in enumerate(self._options):
-            if option["value"] == value:
+            if option.value == value:
                 self._buttons[index].setChecked(True)
                 self._current_value = value
 

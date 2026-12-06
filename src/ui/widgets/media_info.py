@@ -12,9 +12,11 @@ class MediaInfo(QFrame):
     def __init__(self, parent=None):
         super().__init__(parent)
 
-        self.setObjectName("media-info")
-
+        self._init_widget()
         self._init_ui()
+
+    def _init_widget(self) -> None:
+        self.setObjectName("media-info")
 
     def _init_ui(self) -> None:
         self.hide()

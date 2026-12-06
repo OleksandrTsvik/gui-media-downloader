@@ -14,7 +14,7 @@ class Button(QPushButton):
     def is_loading(self) -> bool:
         return self._loading
 
-    def _init_state(self):
+    def _init_state(self) -> None:
         self._loading = False
         self._original_icon = QIcon()
         self._spinner = Spinner(self)

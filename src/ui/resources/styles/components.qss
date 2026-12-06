@@ -144,16 +144,23 @@ QProgressBar::chunk {
 
 /* ===== MediaOptions ===== */
 #media-options {
-  background-color: #171320;
   border: 1px solid #332A42;
   border-radius: 12px;
+  background-color: #171320;
+}
+
+#media-options__option-title {
+  margin-left: 7px;
+  color: #A49AAF;
+  font-weight: 500;
+  font-size: 11px;
 }
 
 #media-options__path-button {
-  color: #A49AAF;
-  padding: 8px;
 	border: 1px solid #332A42;
 	background-color: #211B2D;
+  padding: 8px;
+  color: #A49AAF;
   font-weight: 500;
 }
 
@@ -167,28 +174,28 @@ QProgressBar::chunk {
 
 /* ===== Segmented ===== */
 #segmented {
-  background-color: #211B2D;
   border: 1px solid #332A42;
   border-radius: 5px;
+  background-color: #211B2D;
 }
 
 #segmented__button {
-  color: #A49AAF;
-  background-color: transparent;
   border: none;
   border-radius: 4px;
+  background-color: transparent;
   padding: 5px 8px;
+  color: #A49AAF;
   spacing: 7px;
-  font-size: 12px;
   font-weight: 500;
+  font-size: 12px;
 }
 
 #segmented__button:hover:!checked {
-  color: #F4F0FA;
   background-color: #332A42;
+  color: #F4F0FA;
 }
 
 #segmented__button:checked {
-  color: #F4F0FA;
   background-color: #171320;
+  color: #F4F0FA;
 }

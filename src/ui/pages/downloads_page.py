@@ -13,7 +13,7 @@ class DownloadsPage(BasePage):
 
         self.search_input = SearchInput(placeholder="Paste video or media URL ...")
 
-        media_layout = QVBoxLayout(self)
+        media_layout = QVBoxLayout()
         media_layout.setSpacing(8)
 
         self.media_info = MediaInfo()
@@ -48,8 +48,7 @@ class DownloadsPage(BasePage):
 
     def on_info_loaded(self, info: dict) -> None:
         self.media_info.set_info(info)
-        self.media_options.set_media_info(info)
-        self.media_options.set_available_codecs(info)
+        self.media_options.set_info(info)
 
     def on_finished(self) -> None:
         self.search_input.set_loading(False)

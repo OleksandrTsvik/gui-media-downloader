@@ -70,7 +70,6 @@ class SearchInput(QWidget):
         if not text or self.search_button.is_loading:
             return
 
-        self.set_loading(True)
         self.searchRequested.emit(text)
 
     def _paste_from_clipboard(self) -> None:
