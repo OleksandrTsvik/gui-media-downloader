@@ -9,7 +9,7 @@ from PySide6.QtCore import QThread, Signal
 class YdlDownloader(QThread):
     infoLoaded = Signal(dict)
     qualitiesLoaded = Signal(object, str)
-    progressChanged = Signal(float, str, str)
+    progressChanged = Signal(float, float, int)
     statusChanged = Signal(str)
     downloadFinished = Signal(str)
     errorOccurred = Signal(str)
@@ -126,13 +126,11 @@ class YdlDownloader(QThread):
                 total = data.get("total_bytes") or data.get("total_bytes_estimate")
                 downloaded = data.get("downloaded_bytes", 0)
 
+                percent = downloaded / total * 100 if total else 0
+
                 speed = data.get("speed")
                 eta = data.get("eta")
 
-                percent = downloaded / total * 100 if total else 0
-                speed_text = f"{speed / 1024 / 1024:.2f} MB/s" if speed else "Calculating..."
-                eta_text = f"{eta} сек." if eta is not None else "Calculating..."
-
-                self.progressChanged.emit(percent, speed_text, eta_text)
+                self.progressChanged.emit(percent, speed, eta)
             case "finished":
                 self.statusChanged.emit("Обробка відео та об'єднання аудіо...")

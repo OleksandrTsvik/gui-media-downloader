@@ -40,7 +40,7 @@ QPushButton:disabled {
 }
 
 /* ===== QProgressBar ===== */
-QProgressBar {
+/* QProgressBar {
   border: 1px solid #332a42;
   border-radius: 5px;
   background-color: #211b2d;
@@ -52,7 +52,7 @@ QProgressBar {
 QProgressBar::chunk {
   border-radius: 4px;
   background-color: #22d3ee;
-}
+} */
 
 /* ===== SearchInput ===== */
 #search-input__input {
@@ -198,4 +198,35 @@ QProgressBar::chunk {
 #segmented__button:checked {
   background-color: #171320;
   color: #F4F0FA;
+}
+
+/* ===== ProgressBar ===== */
+#download_progress_bar__title,
+#download_progress_bar__eta {
+  color: #A49AAF;
+  font-weight: 400;
+  font-size: 12px;
+}
+
+#download_progress_bar__percent {
+  color: #C4B5FD;
+  font-weight: 600;
+  font-size: 14px;
+}
+
+#download_progress_bar__speed {
+  color: #34D399;
+  font-weight: 500;
+  font-size: 12px;
+}
+
+#download_progress_bar__progress_bar {
+  border: none;
+  border-radius: 3px;
+  background-color: #332A42;
+}
+
+#download_progress_bar__progress_bar::chunk {
+  border-radius: 3px;
+  background-color: #8B5CF6;
 }

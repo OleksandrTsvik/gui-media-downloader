@@ -1,4 +1,4 @@
-from .downloads_page import DownloadsPage
+from .downloads_page.page import DownloadsPage
 from .history_page import HistoryPage
 from .video_page import VideoPage
 

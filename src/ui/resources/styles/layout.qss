@@ -2,8 +2,9 @@ QMainWindow {
   background-color: #0d0b14;
 }
 
-#scroll_area, #content {
-    background-color: transparent;
+#base-page__scroll-area,
+#base-page__content {
+  background-color: transparent;
 }
 
 QMessageBox QLabel {

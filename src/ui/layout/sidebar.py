@@ -7,7 +7,6 @@ from ui import QIcons
 
 class Sidebar(QFrame):
     pageChanged = Signal(int)
-    buttons: list[QPushButton]
 
     EXPANDED_WIDTH = 220
     COLLAPSED_WIDTH = 48
@@ -18,7 +17,7 @@ class Sidebar(QFrame):
         self.navigation_items = navigation_items
         self.is_collapsed = is_collapsed
 
-        self.buttons = []
+        self.buttons: list[QPushButton] = []
 
         self._init_widget()
         self._init_animation()
@@ -114,11 +113,11 @@ class Sidebar(QFrame):
         button.setCheckable(True)
         button.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
 
-        button.clicked.connect(lambda checked=False, i=index: self._on_click_nav_button(i))
+        button.clicked.connect(lambda checked=False, i=index: self._on_nav_button_clicked(i))
 
         return button
 
-    def _on_click_nav_button(self, index: int):
+    def _on_nav_button_clicked(self, index: int):
         self.set_active_page(index)
         self.pageChanged.emit(index)
 

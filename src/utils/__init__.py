@@ -1,5 +1,5 @@
 from .qt_utils import get_stylesheet
-from .type_converters_utils import parse_float, parse_int, seconds_to_time, time_to_seconds
+from .type_converters_utils import humanize_byte_rate, parse_float, parse_int, seconds_to_time, time_to_seconds
 from .url_utils import (
     extract_file_extension_from_url,
     extract_query_params,
@@ -22,6 +22,7 @@ __all__ = [
     "extract_file_extension_from_url",
     "extract_query_params",
     "get_stylesheet",
+    "humanize_byte_rate",
     "is_facebook_url",
     "is_instagram_url",
     "is_linkedin_url",

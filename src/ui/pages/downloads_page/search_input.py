@@ -1,9 +1,8 @@
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QApplication, QHBoxLayout, QLineEdit, QPushButton, QToolButton, QWidget
 
-from ui.icons import QIcons
-
-from .button import Button
+from ui import QIcons
+from ui.widgets import Button
 
 
 class SearchInput(QWidget):
@@ -60,11 +59,11 @@ class SearchInput(QWidget):
         return button
 
     def _init_events(self) -> None:
-        self.input.returnPressed.connect(self._emit_search)
-        self.search_button.clicked.connect(self._emit_search)
+        self.input.returnPressed.connect(self._emit_search_requested)
+        self.search_button.clicked.connect(self._emit_search_requested)
         self.paste_button.clicked.connect(self._paste_from_clipboard)
 
-    def _emit_search(self) -> None:
+    def _emit_search_requested(self) -> None:
         text = self.input.text().strip()
 
         if not text or self.search_button.is_loading:

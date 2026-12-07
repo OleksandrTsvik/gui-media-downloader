@@ -1,14 +1,15 @@
 from .button import Button
-from .media_info import MediaInfo
-from .media_options import MediaOptions
-from .search_input import SearchInput
-from .sidebar import Sidebar
+from .flow_layout import FlowLayout
+from .segmented import Segmented, SegmentedOption
+from .spinner import Spinner
+from .thumbnail import Thumbnail
 
 
 __all__ = [
     "Button",
-    "MediaInfo",
-    "MediaOptions",
-    "SearchInput",
-    "Sidebar",
+    "FlowLayout",
+    "Segmented",
+    "SegmentedOption",
+    "Spinner",
+    "Thumbnail",
 ]

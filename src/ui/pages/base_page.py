@@ -12,13 +12,13 @@ class BasePage(QWidget):
 
         # Scroll area
         self.scroll_area = QScrollArea()
-        self.scroll_area.setObjectName("scroll_area")
+        self.scroll_area.setObjectName("base-page__scroll-area")
         self.scroll_area.setWidgetResizable(True)
         self.scroll_area.setFrameShape(QScrollArea.Shape.NoFrame)
 
         # Content widget
         self.content = QWidget()
-        self.content.setObjectName("content")
+        self.content.setObjectName("base-page__content")
         self.content.setContentsMargins(0, 24, 24, 24)
 
         self.content_layout = QVBoxLayout(self.content)
@@ -29,5 +29,4 @@ class BasePage(QWidget):
         )
 
         self.scroll_area.setWidget(self.content)
-
         self.main_layout.addWidget(self.scroll_area)

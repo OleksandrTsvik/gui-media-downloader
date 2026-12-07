@@ -1,11 +1,12 @@
+from datetime import datetime
+
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
-from ui.icons import QIcons
+from ui import QIcons
+from ui.widgets import FlowLayout, Thumbnail
 from utils import seconds_to_time
-
-from .thumbnail import Thumbnail
 
 
 class MediaInfo(QFrame):
@@ -17,19 +18,18 @@ class MediaInfo(QFrame):
 
     def _init_widget(self) -> None:
         self.setObjectName("media-info")
-
-    def _init_ui(self) -> None:
         self.hide()
 
+    def _init_ui(self) -> None:
         main_layout = QHBoxLayout(self)
         main_layout.setContentsMargins(14, 14, 14, 14)
         main_layout.setSpacing(20)
 
-        self.thumbnail = self._create_thumbnail()
-        self.duration_label = self._create_duration_label()
+        self._thumbnail = self._create_thumbnail()
+        self._duration_label = self._create_duration_label()
         info_layout = self._create_info_layout()
 
-        main_layout.addWidget(self.thumbnail)
+        main_layout.addWidget(self._thumbnail)
         main_layout.addLayout(info_layout, 1)
 
     def _create_thumbnail(self) -> Thumbnail:
@@ -40,7 +40,7 @@ class MediaInfo(QFrame):
         return thumbnail
 
     def _create_duration_label(self) -> QLabel:
-        duration_label = QLabel(self.thumbnail)
+        duration_label = QLabel(self._thumbnail)
         duration_label.setObjectName("media-info__duration")
         duration_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         duration_label.hide()
@@ -51,41 +51,39 @@ class MediaInfo(QFrame):
         info_layout = QVBoxLayout()
         info_layout.setSpacing(8)
 
-        self.title_label = QLabel()
-        self.title_label.setObjectName("media-info__title")
-        self.title_label.setWordWrap(True)
+        self._title_label = QLabel()
+        self._title_label.setObjectName("media-info__title")
+        self._title_label.setWordWrap(True)
 
         metadata_layout = self._create_metadata_layout()
 
-        info_layout.addWidget(self.title_label)
+        info_layout.addWidget(self._title_label)
         info_layout.addLayout(metadata_layout)
         info_layout.addStretch()
 
         return info_layout
 
-    def _create_metadata_layout(self) -> QHBoxLayout:
-        metadata_layout = QHBoxLayout()
+    def _create_metadata_layout(self) -> FlowLayout:
+        metadata_layout = FlowLayout()
         metadata_layout.setContentsMargins(0, 0, 0, 0)
         metadata_layout.setSpacing(16)
-        metadata_layout.setAlignment(Qt.AlignmentFlag.AlignVCenter)
 
-        # Channel
-        self.channel_label = QLabel()
-        self.channel_widget = self._create_metadata_widget(QIcons.USER, self.channel_label)
+        self._channel_label = QLabel()
+        self._channel_widget = self._create_metadata_widget(QIcons.USER, self._channel_label)
 
-        # Views
-        self.views_label = QLabel()
-        self.views_widget = self._create_metadata_widget(QIcons.EYE, self.views_label)
+        self._views_label = QLabel()
+        self._views_widget = self._create_metadata_widget(QIcons.EYE, self._views_label)
 
-        # Likes
-        self.likes_label = QLabel()
-        self.likes_widget = self._create_metadata_widget(QIcons.HEART, self.likes_label)
+        self._likes_label = QLabel()
+        self._likes_widget = self._create_metadata_widget(QIcons.HEART, self._likes_label)
 
-        # Layout
-        metadata_layout.addWidget(self.channel_widget)
-        metadata_layout.addWidget(self.views_widget)
-        metadata_layout.addWidget(self.likes_widget)
-        metadata_layout.addStretch()
+        self._date_label = QLabel()
+        self._date_widget = self._create_metadata_widget(QIcons.CALENDAR, self._date_label)
+
+        metadata_layout.addWidget(self._channel_widget)
+        metadata_layout.addWidget(self._views_widget)
+        metadata_layout.addWidget(self._likes_widget)
+        metadata_layout.addWidget(self._date_widget)
 
         return metadata_layout
 
@@ -113,55 +111,63 @@ class MediaInfo(QFrame):
             self.hide()
             return
 
-        self.show()
-
-        self.thumbnail.load(info.get("thumbnail"))
+        self._thumbnail.load(info.get("thumbnail"))
         self._set_duration(info.get("duration"))
         self._set_title(info.get("title") or info.get("fulltitle"))
         self._set_channel(info.get("channel") or info.get("uploader"))
         self._set_views(info.get("view_count"))
         self._set_likes(info.get("like_count"))
+        self._set_date(info.get("upload_date"))
+
+        self.show()
 
     def _set_duration(self, seconds: int) -> None:
         duration = seconds_to_time(seconds)
 
         if duration:
-            self.duration_label.show()
-            self.duration_label.setText(duration)
+            self._duration_label.setText(duration)
             self._update_duration_position()
+            self._duration_label.show()
         else:
-            self.duration_label.hide()
+            self._duration_label.hide()
 
     def _set_title(self, title: str) -> None:
-        self.title_label.setText(title or "Unknown title")
+        self._title_label.setText(title or "Unknown title")
 
     def _set_channel(self, channel: str) -> None:
         if channel:
-            self.channel_widget.show()
-            self.channel_label.setText(channel)
+            self._channel_label.setText(channel)
+            self._channel_widget.show()
         else:
-            self.channel_widget.hide()
+            self._channel_widget.hide()
 
     def _set_views(self, views: int) -> None:
-        if views is None:
-            self.views_widget.hide()
+        if views:
+            self._views_label.setText(f"{views:,}".replace(",", " "))
+            self._views_widget.show()
         else:
-            self.views_widget.show()
-            self.views_label.setText(f"{views:,}".replace(",", " "))
+            self._views_widget.hide()
 
     def _set_likes(self, likes: int) -> None:
-        if likes is None:
-            self.likes_widget.hide()
+        if likes:
+            self._likes_label.setText(f"{likes:,}".replace(",", " "))
+            self._likes_widget.show()
         else:
-            self.likes_widget.show()
-            self.likes_label.setText(f"{likes:,}".replace(",", " "))
+            self._likes_widget.hide()
+
+    def _set_date(self, date: str) -> None:
+        if date:
+            self._date_label.setText(datetime.strptime(date, "%Y%m%d").strftime("%d.%m.%Y"))
+            self._date_widget.show()
+        else:
+            self._date_widget.hide()
 
     def _update_duration_position(self) -> None:
         margin = 6
 
-        self.duration_label.adjustSize()
+        self._duration_label.adjustSize()
 
-        self.duration_label.move(
-            self.thumbnail.width() - self.duration_label.width() - margin,
-            self.thumbnail.height() - self.duration_label.height() - margin,
+        self._duration_label.move(
+            self._thumbnail.width() - self._duration_label.width() - margin,
+            self._thumbnail.height() - self._duration_label.height() - margin,
         )

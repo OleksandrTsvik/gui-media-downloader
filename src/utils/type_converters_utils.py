@@ -36,3 +36,21 @@ def seconds_to_time(seconds: int, default: str | None = None) -> str | None:
         return f"{hours:02}:{minutes:02}:{seconds:02}"
 
     return f"{minutes:02}:{seconds:02}"
+
+
+def humanize_byte_rate(bytes_per_second: float, default: str = "", *, use_si_units: bool = False) -> str:
+    if bytes_per_second is None:
+        return default
+
+    base = 1000.0 if use_si_units else 1024.0
+    units = ["B/s", "kB/s", "MB/s", "GB/s", "TB/s"] if use_si_units else ["B/s", "KiB/s", "MiB/s", "GiB/s", "TiB/s"]
+
+    value = float(bytes_per_second)
+
+    for unit in units[:-1]:
+        if abs(value) < base:
+            return f"{value:.2f} {unit}"
+
+        value /= base
+
+    return f"{value:.2f} {units[-1]}"

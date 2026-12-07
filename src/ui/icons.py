@@ -29,10 +29,12 @@ class QIcons:
     USER = load_icon("user.svg")
     EYE = load_icon("eye.svg")
     HEART = load_icon("heart.svg")
+    CALENDAR = load_icon("calendar.svg")
 
     VIDEO = load_icon("video.svg")
     AUDIO = load_icon("audio.svg")
     FOLDER_OPEN = load_icon("folder-open.svg")
+    DOWNWARD = load_icon("downward.svg")
 
     LOADER = load_icon("loader.svg")
 

@@ -26,9 +26,9 @@ class Button(QPushButton):
         self._loading = loading
 
         if loading:
+            self.setEnabled(False)
             self._original_icon = self.icon()
             self.setIcon(QIcon())
-            self.setEnabled(False)
             self._spinner.start()
         else:
             self._spinner.stop()

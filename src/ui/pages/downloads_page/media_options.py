@@ -4,10 +4,8 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QComboBox, QFileDialog, QFrame, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from models import MediaType
-from ui.icons import QIcons
-
-from .flow_layout import FlowLayout
-from .segmented import Segmented, SegmentedOption
+from ui import QIcons
+from ui.widgets import FlowLayout, Segmented, SegmentedOption
 
 
 QUALITY_BADGES = (
@@ -31,10 +29,9 @@ class MediaOptions(QFrame):
 
     def _init_widget(self) -> None:
         self.setObjectName("media-options")
-
-    def _init_ui(self) -> None:
         self.hide()
 
+    def _init_ui(self) -> None:
         main_layout = QVBoxLayout(self)
         main_layout.setContentsMargins(8, 8, 8, 8)
         main_layout.setSpacing(8)
