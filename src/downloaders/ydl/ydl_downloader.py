@@ -45,7 +45,7 @@ class YdlDownloader(QThread):
             self.cancelled.emit()
             return
 
-        self.downloadFinished.emit(self.output_dir)
+        self.downloadFinished.emit(self.options.output_dir)
 
     def _build_ydl_opts(self) -> dict:
         os.makedirs(self.options.output_dir, exist_ok=True)

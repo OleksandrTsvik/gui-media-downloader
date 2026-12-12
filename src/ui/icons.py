@@ -37,8 +37,3 @@ class QIcons:
     DOWNWARD = load_icon("downward.svg")
 
     LOADER = load_icon("loader.svg")
-
-    MUSIC = load_icon("music.svg")
-    YOUTUBE = load_icon("youtube.svg")
-    INSTAGRAM = load_icon("instagram.svg")
-    TIKTOK = load_icon("tiktok.svg")
