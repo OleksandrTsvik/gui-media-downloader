@@ -1,15 +1,16 @@
 from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QMessageBox, QVBoxLayout
 
-from downloaders.ydl_downloader import YdlDownloader
+from downloaders import YdlDownloader
+from extractors import YdlExtractor
 from ui import QIcons
 from ui.widgets import Button
 from utils import is_url
 
 from ..base_page import BasePage
 from .download_progress_bar import DownloadProgressBar
-from .media_info import MediaInfo
-from .media_options import MediaOptions
+from .media_info_frame import MediaInfoFrame
+from .media_options_frame import MediaOptionsFrame
 from .search_input import SearchInput
 
 
@@ -17,12 +18,8 @@ class DownloadsPage(BasePage):
     def __init__(self):
         super().__init__()
 
-        self._init_state()
         self._init_ui()
         self._init_events()
-
-    def _init_state(self) -> None:
-        self.download_url = None
 
     def _init_ui(self) -> None:
         self.search_input = SearchInput(placeholder="Paste video or media URL ...")
@@ -30,8 +27,8 @@ class DownloadsPage(BasePage):
         media_layout = QVBoxLayout()
         media_layout.setSpacing(8)
 
-        self.media_info = MediaInfo()
-        self.media_options = MediaOptions()
+        self.media_info = MediaInfoFrame()
+        self.media_options = MediaOptionsFrame()
 
         media_layout.addWidget(self.media_info)
         media_layout.addWidget(self.media_options)
@@ -60,7 +57,6 @@ class DownloadsPage(BasePage):
         if not is_url(url):
             return
 
-        self.download_url = None
         self.search_input.set_loading(True)
 
         self.media_info.hide()
@@ -68,18 +64,17 @@ class DownloadsPage(BasePage):
         self.progress_bar.hide()
         self.download_button.hide()
 
-        self.downloader = YdlDownloader(url=url, mode="info")
+        self.extractor = YdlExtractor(url)
 
-        self.downloader.infoLoaded.connect(self.on_info_loaded)
-        self.downloader.finished.connect(self.on_finished)
+        self.extractor.infoLoaded.connect(self.on_info_loaded)
+        self.extractor.finished.connect(self.on_finished)
 
-        self.downloader.start()
+        self.extractor.start()
 
     def on_info_loaded(self, info: dict) -> None:
         if not info:
             return
 
-        self.download_url = info.get("original_url")
         self.media_info.set_info(info)
         self.media_options.set_info(info)
         self.download_button.show()
@@ -88,14 +83,10 @@ class DownloadsPage(BasePage):
         self.search_input.setEnabled(False)
         self.download_button.set_loading(True)
 
-        self.downloader = YdlDownloader(
-            url=self.download_url,
-            mode="download",
-            output_dir=self.media_options._browse_button.text(),
-            quality=self.media_options._video_quality.currentData(),
-        )
+        self.downloader = YdlDownloader(self.media_options.get_selected_options())
 
         self.downloader.progressChanged.connect(self.on_progress_changed)
+        self.downloader.statusChanged.connect(self.on_status_сhanged)
         self.downloader.downloadFinished.connect(self.on_download_finished)
         self.downloader.finished.connect(self.on_finished)
 
@@ -106,6 +97,9 @@ class DownloadsPage(BasePage):
 
     def on_progress_changed(self, percent: float, speed: float, eta: int) -> None:
         self.progress_bar.set_progress(percent, speed, eta)
+
+    def on_status_сhanged(self, status: str) -> None:
+        self.progress_bar.title.setText(status)
 
     def on_download_finished(self, folder: str) -> None:
         self.progress_bar.hide()

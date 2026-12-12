@@ -9,7 +9,7 @@ from ui.widgets import FlowLayout, Thumbnail
 from utils import seconds_to_time
 
 
-class MediaInfo(QFrame):
+class MediaInfoFrame(QFrame):
     def __init__(self, parent=None):
         super().__init__(parent)
 

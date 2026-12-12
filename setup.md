@@ -106,7 +106,7 @@ source .venv/Scripts/activate    # bash
       "icon": "terminal",
       "color": "terminal.ansiMagenta",
       "commands": ["source .venv/Scripts/activate", "python src/main.py"],
-      "execute": true,
+      "execute": false,
       "shellPath": "C:\\Program Files\\Git\\bin\\bash.exe"
     },
     {

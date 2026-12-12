@@ -14,7 +14,7 @@ from PySide6.QtWidgets import (
     QVBoxLayout,
 )
 
-from downloaders.ydl_downloader import YdlDownloader
+from downloaders.ydl.ydl_downloader import YdlDownloader
 
 from .base_page import BasePage
 

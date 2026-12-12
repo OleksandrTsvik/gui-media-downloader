@@ -11,7 +11,6 @@ class DownloadProgressBar(QWidget):
         self._init_ui()
 
     def _init_widget(self) -> None:
-        # self.setObjectName("download_progress_bar")
         self.hide()
 
     def _init_ui(self):
@@ -19,15 +18,15 @@ class DownloadProgressBar(QWidget):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(10)
 
-        title = QLabel("Downloading")
-        title.setObjectName("download_progress_bar__title")
+        self.title = QLabel("Downloading")
+        self.title.setObjectName("download_progress_bar__title")
 
         self._percent_label = QLabel()
         self._percent_label.setObjectName("download_progress_bar__percent")
 
         header_layout = QHBoxLayout()
         header_layout.setContentsMargins(0, 0, 0, 0)
-        header_layout.addWidget(title)
+        header_layout.addWidget(self.title)
         header_layout.addStretch()
         header_layout.addWidget(self._percent_label)
 

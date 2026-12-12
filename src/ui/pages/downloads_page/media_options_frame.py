@@ -3,7 +3,7 @@ import os
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QComboBox, QFileDialog, QFrame, QLabel, QPushButton, QVBoxLayout, QWidget
 
-from models import MediaType
+from models import MediaAudioOptions, MediaOptions, MediaType, MediaVideoOptions
 from ui import QIcons
 from ui.widgets import FlowLayout, Segmented, SegmentedOption
 
@@ -17,15 +17,19 @@ QUALITY_BADGES = (
 )
 
 
-class MediaOptions(QFrame):
-    optionsChanged = Signal(dict)
+class MediaOptionsFrame(QFrame):
+    optionsChanged = Signal(object)
 
     def __init__(self, parent=None):
         super().__init__(parent)
 
+        self._init_state()
         self._init_widget()
         self._init_ui()
         self._init_events()
+
+    def _init_state(self) -> None:
+        self.original_url = None
 
     def _init_widget(self) -> None:
         self.setObjectName("media-options")
@@ -154,25 +158,49 @@ class MediaOptions(QFrame):
                 self._audio_codec_container.show()
 
     def _emit_options_changed(self) -> None:
-        self.optionsChanged.emit(self.get_options())
+        self.optionsChanged.emit(self.get_selected_options())
 
-    def get_options(self) -> dict:
-        is_video = self._media_type_selector.current_value() == MediaType.VIDEO
+    def get_selected_options(self) -> MediaOptions:
+        media_type = self._media_type_selector.current_value()
+        output_dir = self._browse_button.text().strip()
 
-        return {
-            "media_type": MediaType.VIDEO if is_video else MediaType.AUDIO,
-            "video": {
-                "quality": self._video_quality.currentData(),
-                "format": self._video_extension.currentData(),
-                "codec": self._video_codec.currentData(),
-            },
-            "audio": {
-                "format": self._audio_extension.currentData(),
-                "quality": (self._audio_bitrate.currentData() if self._audio_extension.currentData() != "wav" else "best"),
-                "codec": self._audio_codec.currentData(),
-            },
-            "output_path": self._browse_button.text().strip(),
-        }
+        video_options = MediaVideoOptions(
+            quality=self._get_selected_video_quality(),
+            extension=self._video_extension.currentData(),
+            codec=self._get_selected_video_codec(),
+        )
+
+        audio_options = MediaAudioOptions(
+            bitrate=self._audio_bitrate.currentData(),
+            extension=self._audio_extension.currentData(),
+            codec=self._get_selected_audio_codec(),
+        )
+
+        return MediaOptions(
+            media_type=media_type,
+            original_url=self.original_url,
+            output_dir=output_dir,
+            video=video_options,
+            audio=audio_options,
+        )
+
+    def _get_selected_video_quality(self) -> int | None:
+        if self._video_quality.currentIndex() == 0:
+            return None
+
+        return self._video_quality.currentData()
+
+    def _get_selected_video_codec(self) -> str | None:
+        if self._video_codec.currentIndex() == 0:
+            return None
+
+        return self._video_codec.currentData()
+
+    def _get_selected_audio_codec(self) -> str | None:
+        if self._audio_codec.currentIndex() == 0:
+            return None
+
+        return self._audio_codec.currentData()
 
     def _on_browse_button_clicked(self) -> None:
         folder = QFileDialog.getExistingDirectory(self, "Select download folder", self._browse_button.text())
@@ -181,6 +209,7 @@ class MediaOptions(QFrame):
             self._browse_button.setText(folder)
 
     def set_info(self, info: dict) -> None:
+        self.original_url = info.get("original_url")
         formats = info.get("formats", [])
 
         video_formats = self._extract_video_formats(formats)
@@ -199,11 +228,11 @@ class MediaOptions(QFrame):
         self._update_visibility_for_media_type(media_type)
 
         self._update_video_qualities(video_formats)
-        self._update_extensions(self._video_extension, self._video_extension_container, video_formats)
+        self._update_extensions(self._video_extension, self._video_extension_container, video_formats, preferred="mp4")
         self._update_codecs(self._video_codec, self._video_codec_container, video_formats, "vcodec")
 
         self._update_audio_bitrates(audio_formats)
-        self._update_extensions(self._audio_extension, self._audio_extension_container, audio_formats)
+        self._update_extensions(self._audio_extension, self._audio_extension_container, audio_formats, preferred="mp3")
         self._update_codecs(self._audio_codec, self._audio_codec_container, audio_formats, "acodec")
 
         self.show()
@@ -264,16 +293,27 @@ class MediaOptions(QFrame):
             label = f"{quality} kbps"
             self._audio_bitrate.addItem(label, quality)
 
-    def _update_extensions(self, combo_box: QComboBox, container: QWidget, formats: list[dict]) -> None:
+    def _update_extensions(
+        self,
+        combo_box: QComboBox,
+        container: QWidget,
+        formats: list[dict],
+        preferred: str | None = None,
+    ) -> None:
         combo_box.clear()
 
-        extensions = sorted({format.get("ext") for format in formats if format.get("ext")}, reverse=True)
+        extensions = {format.get("ext") for format in formats if format.get("ext")}
 
         if not extensions:
             container.hide()
             return
 
-        for extension in extensions:
+        sorted_extensions = sorted(extensions - {preferred}, reverse=True)
+
+        if preferred:
+            sorted_extensions.insert(0, preferred)
+
+        for extension in sorted_extensions:
             combo_box.addItem(extension.upper(), extension)
 
     def _update_codecs(self, combo_box: QComboBox, container: QWidget, formats: list[dict], codec_key: str) -> None:
@@ -289,59 +329,3 @@ class MediaOptions(QFrame):
 
         for codec in sorted(codecs):
             combo_box.addItem(codec.upper(), codec)
-
-    def get_ydl_options(self) -> dict:
-        options = self.get_options()
-
-        output_path = options["output_path"]
-        filename = options["filename"]
-
-        ydl_opts = {
-            "outtmpl": os.path.join(output_path, filename + ".%(ext)s"),
-            "noplaylist": True,
-        }
-
-        if options["media_type"] == MediaType.VIDEO:
-            video = options["video"]
-            audio = options["audio"]
-
-            quality = video["quality"]
-            video_format = video["format"]
-
-            video_codec = video["codec"]
-            audio_codec = audio["codec"]
-
-            # Video codec filter
-            video_filter = f"[vcodec^={video_codec}]" if video_codec else ""
-
-            # Audio codec filter
-            audio_filter = f"[acodec^={audio_codec}]" if audio_codec else ""
-
-            # Resolution filter
-            quality_filter = f"[height<={quality}]" if quality else ""
-
-            ydl_opts["format"] = (
-                f"bestvideo{quality_filter}{video_filter}+bestaudio{audio_filter}/best{quality_filter}{video_filter}"
-            )
-
-            ydl_opts["merge_output_format"] = video_format
-        else:
-            audio = options["audio"]
-
-            audio_format = audio["format"]
-            audio_quality = audio["quality"]
-            audio_codec = audio["codec"]
-
-            codec_filter = f"[acodec^={audio_codec}]" if audio_codec else ""
-
-            ydl_opts["format"] = f"bestaudio{codec_filter}"
-
-            ydl_opts["postprocessors"] = [
-                {
-                    "key": "FFmpegExtractAudio",
-                    "preferredcodec": audio_format,
-                    "preferredquality": audio_quality,
-                }
-            ]
-
-        return ydl_opts
