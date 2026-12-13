@@ -54,6 +54,54 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt
 
+      - name: Setup FFmpeg
+        id: setup-ffmpeg
+        uses: FedericoCarboni/setup-ffmpeg@v3
+        with:
+          ffmpeg-version: release
+          architecture: x64
+          linking-type: static
+
+      - name: Prepare FFmpeg binaries
+        shell: bash
+        env:
+          FFMPEG_SOURCE: ${{ steps.setup-ffmpeg.outputs.ffmpeg-path }}
+        run: |
+          python - <<'PY'
+          import os
+          import shutil
+          import sys
+          from pathlib import Path
+
+          if sys.platform == "win32":
+              platform = "windows"
+              extension = ".exe"
+          elif sys.platform == "darwin":
+              platform = "macos"
+              extension = ""
+          else:
+              platform = "linux"
+              extension = ""
+
+          source = Path(os.environ["FFMPEG_SOURCE"])
+          destination = Path("vendor/ffmpeg") / platform
+          destination.mkdir(parents=True, exist_ok=True)
+
+          for name in ("ffmpeg", "ffprobe"):
+              source_file = source / f"{name}{extension}"
+              destination_file = destination / f"{name}{extension}"
+
+              if not source_file.is_file():
+                  raise FileNotFoundError(source_file)
+
+              shutil.copy2(source_file, destination_file)
+
+              if sys.platform != "win32":
+                  destination_file.chmod(0o755)
+
+              print(f"Copied: {destination_file}")
+          PY
+
       - name: Build executable
         run: pyinstaller --clean --noconfirm main.spec
 
