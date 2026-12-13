@@ -1,10 +1,10 @@
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QMessageBox, QVBoxLayout
+from PySide6.QtWidgets import QVBoxLayout
 
 from downloaders import YdlDownloader
 from extractors import YdlExtractor
 from ui import QIcons
-from ui.widgets import Button
+from ui.widgets import Button, ToastNotification
 from utils import is_url
 
 from ..base_page import BasePage
@@ -67,6 +67,8 @@ class DownloadsPage(BasePage):
         self.extractor = YdlExtractor(url)
 
         self.extractor.infoLoaded.connect(self.on_info_loaded)
+        self.extractor.errorOccurred.connect(self.on_error_occurred)
+        self.extractor.cancelled.connect(self.on_cancelled)
         self.extractor.finished.connect(self.on_finished)
 
         self.extractor.start()
@@ -80,7 +82,6 @@ class DownloadsPage(BasePage):
         self.download_button.show()
 
     def on_download_button_clicked(self) -> None:
-        self.search_input.setEnabled(False)
         self.download_button.set_loading(True)
 
         self.downloader = YdlDownloader(self.media_options.get_selected_options())
@@ -88,6 +89,8 @@ class DownloadsPage(BasePage):
         self.downloader.progressChanged.connect(self.on_progress_changed)
         self.downloader.statusChanged.connect(self.on_status_сhanged)
         self.downloader.downloadFinished.connect(self.on_download_finished)
+        self.downloader.errorOccurred.connect(self.on_error_occurred)
+        self.downloader.cancelled.connect(self.on_cancelled)
         self.downloader.finished.connect(self.on_finished)
 
         self.progress_bar.reset_progress()
@@ -103,15 +106,17 @@ class DownloadsPage(BasePage):
 
     def on_download_finished(self, folder: str) -> None:
         self.progress_bar.hide()
-        self.search_input.setEnabled(True)
 
-        QMessageBox.information(
-            self,
-            "Done",
-            f"Saved to folder:\n{folder}",
-        )
+        ToastNotification.success("Done", f"Saved to folder:\n{folder}")
+
+    def on_error_occurred(self, message) -> None:
+        ToastNotification.error("Error", message)
+
+    def on_cancelled(self) -> None:
+        ToastNotification.warning("Cancelled", "The operation was cancelled")
 
     def on_finished(self) -> None:
+        self.extractor = None
         self.downloader = None
 
         self.search_input.set_loading(False)

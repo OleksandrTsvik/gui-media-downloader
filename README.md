@@ -27,7 +27,7 @@ python src/main.py
 
 ```bash
 pip install pipreqs
-pipreqs . --force --ignore ".venv"
+pipreqs --mapping-file package-mapping.txt --ignore .venv --force .
 ```
 
 ##

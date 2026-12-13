@@ -37,10 +37,7 @@ def seconds_to_time(seconds: float, default: str | None = None) -> str | None:
     if hours:
         return f"{hours:02}:{minutes:02}:{seconds:02}"
 
-    if minutes:
-        return f"{minutes:02}:{seconds:02}"
-
-    return seconds
+    return f"{minutes:02}:{seconds:02}"
 
 
 def humanize_byte_rate(bytes_per_second: float, default: str = "", *, use_si_units: bool = False) -> str:

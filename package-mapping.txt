@@ -1,0 +1,1 @@
+pyqttoast:pyqt-toast-notification
