@@ -1,10 +1,10 @@
-from config import STYLES_DIR
+from pathlib import Path
 
 
-def get_stylesheet() -> str:
+def get_stylesheet(dir: Path) -> str:
     styles = []
 
-    for qss_path in STYLES_DIR.glob("*.qss"):
+    for qss_path in dir.glob("*.qss"):
         qss = qss_path.read_text(encoding="utf-8")
         styles.append(qss)
 

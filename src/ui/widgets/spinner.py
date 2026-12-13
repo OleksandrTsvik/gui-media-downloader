@@ -1,4 +1,6 @@
-from PySide6.QtCore import QEvent, QObject, QRectF, Qt, QTimer
+from typing import Callable
+
+from PySide6.QtCore import QEvent, QObject, QPoint, QRectF, QSize, Qt, QTimer
 from PySide6.QtGui import QColor, QPainter, QPaintEvent, QPen
 from PySide6.QtWidgets import QWidget
 
@@ -13,6 +15,8 @@ class Spinner(QWidget):
         interval: int = 30,
         step: int = 12,
         arc_length: int = 270,
+        position_condition: Callable[[], bool] | None = None,
+        position_strategy: Callable[[QSize], QPoint] | None = None,
     ):
         super().__init__(parent)
 
@@ -23,6 +27,8 @@ class Spinner(QWidget):
         self._step = step
         self._arc_length = arc_length
         self._angle = 0
+        self._position_condition = position_condition
+        self._position_strategy = position_strategy
 
         self._init_state()
         self._init_ui()
@@ -39,14 +45,13 @@ class Spinner(QWidget):
         self.setFixedSize(self._size, self._size)
         self.hide()
 
-        self._center()
+        self.reposition()
 
     def _init_events(self, parent: QWidget) -> None:
-        self._timer.timeout.connect(self._rotate)
         parent.installEventFilter(self)
 
     def start(self) -> None:
-        self._center()
+        self.reposition()
         self.show()
         self.raise_()
         self._timer.start()
@@ -60,18 +65,38 @@ class Spinner(QWidget):
         self._angle = (self._angle + self._step) % 360
         self.update()
 
-    def _center(self) -> None:
+    def reposition(self) -> None:
+        self.move(self._resolve_position())
+
+    def _resolve_position(self) -> QPoint:
+        if self._use_custom_position():
+            return self._position_strategy(self.size())
+
+        return self._position_center()
+
+    def _use_custom_position(self) -> bool:
+        if self._position_strategy is None:
+            return False
+
+        if self._position_condition is None:
+            return True
+
+        return self._position_condition()
+
+    def _position_center(self) -> QPoint | None:
         parent = self.parentWidget()
 
-        if parent is not None:
-            self.move(
-                (parent.width() - self.width()) // 2,
-                (parent.height() - self.height()) // 2,
-            )
+        if parent is None:
+            return
+
+        return QPoint(
+            (parent.width() - self.width()) // 2,
+            (parent.height() - self.height()) // 2,
+        )
 
     def eventFilter(self, obj: QObject, event: QEvent) -> bool:
         if obj is self.parentWidget() and event.type() == QEvent.Type.Resize:
-            self._center()
+            self.reposition()
 
         return False
 

@@ -131,7 +131,10 @@ source .venv/Scripts/activate    # bash
       "request": "launch",
       "program": "src/main.py",
       "console": "integratedTerminal",
-      "justMyCode": false
+      "justMyCode": false,
+      "env": {
+        "ENVIRONMENT": "development"
+      }
     }
   ]
 }

@@ -57,7 +57,7 @@ class DownloadProgressBar(QWidget):
     def reset_progress(self):
         self.set_progress(percent=0, speed=0, eta=0)
 
-    def set_progress(self, percent: float, speed: float | None, eta: int | None) -> None:
+    def set_progress(self, percent: float, speed: float | None, eta: float | None) -> None:
         self._set_percent(percent)
         self._set_speed(speed)
         self._set_eta(eta)
@@ -77,7 +77,7 @@ class DownloadProgressBar(QWidget):
         else:
             self._speed_label.hide()
 
-    def _set_eta(self, eta: int | None) -> None:
+    def _set_eta(self, eta: float | None) -> None:
         time = seconds_to_time(eta)
 
         if time:

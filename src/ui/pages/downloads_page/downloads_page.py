@@ -95,7 +95,7 @@ class DownloadsPage(BasePage):
 
         self.downloader.start()
 
-    def on_progress_changed(self, percent: float, speed: float, eta: int) -> None:
+    def on_progress_changed(self, percent: float, speed: float, eta: float) -> None:
         self.progress_bar.set_progress(percent, speed, eta)
 
     def on_status_сhanged(self, status: str) -> None:

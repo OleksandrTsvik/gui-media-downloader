@@ -25,9 +25,11 @@ def time_to_seconds(time: str, default: int = 0) -> int:
         return default
 
 
-def seconds_to_time(seconds: int, default: str | None = None) -> str | None:
+def seconds_to_time(seconds: float, default: str | None = None) -> str | None:
     if not seconds:
         return default
+
+    seconds = int(seconds)
 
     hours, remainder = divmod(seconds, 3600)
     minutes, seconds = divmod(remainder, 60)
@@ -35,7 +37,10 @@ def seconds_to_time(seconds: int, default: str | None = None) -> str | None:
     if hours:
         return f"{hours:02}:{minutes:02}:{seconds:02}"
 
-    return f"{minutes:02}:{seconds:02}"
+    if minutes:
+        return f"{minutes:02}:{seconds:02}"
+
+    return seconds
 
 
 def humanize_byte_rate(bytes_per_second: float, default: str = "", *, use_si_units: bool = False) -> str:

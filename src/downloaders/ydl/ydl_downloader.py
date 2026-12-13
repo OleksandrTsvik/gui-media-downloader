@@ -5,6 +5,7 @@ import yt_dlp
 from PySide6.QtCore import QThread, Signal
 from yt_dlp.utils import DownloadCancelled
 
+from config import IS_DEVELOPMENT, IS_PRODUCTION
 from models import MediaOptions, MediaType
 
 
@@ -52,9 +53,10 @@ class YdlDownloader(QThread):
 
         ydl_opts = {
             "noplaylist": True,
-            "quiet": True,
-            "no_warnings": True,
             "progress_hooks": [self._progress_hook],
+            "quiet": IS_PRODUCTION,
+            "no_warnings": IS_PRODUCTION,
+            "verbose": IS_DEVELOPMENT,
         }
 
         match self.options.media_type:
