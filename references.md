@@ -7,6 +7,7 @@
 - [[github] yt-dlp](https://github.com/yt-dlp/yt-dlp)
 - [[github] pyqttoast](https://github.com/niklashenning/pyqttoast)
 - [[docs] Flow Layout Example](https://doc.qt.io/qtforpython-6/examples/example_widgets_layouts_flowlayout.html)
+- [[docs] pyinstaller](https://pyinstaller.org/en/stable/man/pyinstaller.html)
 - [[docs] Lucide](https://lucide.dev/)
 - [[docs] Icon-Icons](https://icon-icons.com/)
 - [[docs] Methodology BEM](https://en.bem.info/methodology/quick-start/)

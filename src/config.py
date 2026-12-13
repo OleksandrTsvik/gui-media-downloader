@@ -1,10 +1,14 @@
+import sys
 from pathlib import Path
 
 from utils import getenv
 
 
 # Paths
-SRC_DIR = Path(__file__).resolve().parent
+if getattr(sys, "frozen", False):
+    SRC_DIR = Path(sys._MEIPASS) / "src"
+else:
+    SRC_DIR = Path(__file__).resolve().parent
 
 RESOURCES_DIR = SRC_DIR / "ui" / "resources"
 ICONS_DIR = RESOURCES_DIR / "icons"

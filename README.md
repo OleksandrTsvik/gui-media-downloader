@@ -30,6 +30,25 @@ pip install pipreqs
 pipreqs --mapping-file package-mapping.txt --ignore .venv --force .
 ```
 
+## 📦 pyinstaller
+
+```bash
+pip install -U pyinstaller
+
+pyinstaller --clean --noconfirm main.spec
+
+pyinstaller \
+    --clean \
+    --noconsole \
+    --onefile \
+    --name "Media Downloader" \
+    --icon "src/ui/resources/icons/app.ico" \
+    --add-data "src/ui/resources;src/ui/resources" \
+    --collect-all yt_dlp \
+    --collect-all yt_dlp_ejs \
+    src/main.py
+```
+
 ##
 
 > [!WARNING]

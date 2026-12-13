@@ -37,3 +37,6 @@ class QIcons:
     DOWNWARD = load_icon("downward.svg")
 
     LOADER = load_icon("loader.svg")
+
+    def window_icon() -> QIcon:
+        return load_icon("app.ico")

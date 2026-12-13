@@ -1,7 +1,14 @@
-.idea/
-.vscode/
-
+# virtual environments
 .venv*/
 venv*/
 
+# python
 __pycache__/
+
+# production
+/build
+/dist
+
+# IDEs
+.idea/
+.vscode/

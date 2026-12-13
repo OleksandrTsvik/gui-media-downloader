@@ -1,7 +1,7 @@
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QAbstractButton, QComboBox, QMainWindow, QWidget
 
+from ui.icons import QIcons
 from ui.layout import MainLayout
 
 
@@ -14,7 +14,7 @@ class MainWindow(QMainWindow):
         self._init_cursor_pointers()
 
     def _init_window(self):
-        self.setWindowIcon(QIcon("src/ui/resources/icons/app.ico"))
+        self.setWindowIcon(QIcons.window_icon())
         self.setWindowTitle("Media Downloader")
         self.setMinimumSize(800, 670)
 
