@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QComboBox, QFileDialog, QFrame, QLabel, QPushButto
 from models import MediaAudioOptions, MediaOptions, MediaType, MediaVideoOptions
 from ui import QIcons
 from ui.widgets import FlowLayout, Segmented, SegmentedOption
+from utils import one
 
 
 QUALITY_BADGES = (
@@ -221,6 +222,9 @@ class MediaOptionsFrame(QFrame):
         if not has_video and not has_audio:
             self.hide()
             return
+
+        if one([has_video, has_audio]):
+            self._media_type_selector_container.hide()
 
         media_type = MediaType.VIDEO if has_video else MediaType.AUDIO
 

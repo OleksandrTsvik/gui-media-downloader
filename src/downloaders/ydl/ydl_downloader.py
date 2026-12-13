@@ -10,7 +10,7 @@ from models import MediaOptions, MediaType
 
 
 class YdlDownloader(QThread):
-    progressChanged = Signal(float, object, object)
+    progressChanged = Signal(object, object, object, object, object)
     statusChanged = Signal(str)
     downloadFinished = Signal(str)
     errorOccurred = Signal(str)
@@ -75,7 +75,7 @@ class YdlDownloader(QThread):
 
                 ydl_opts["merge_output_format"] = self.options.video.extension
             case MediaType.AUDIO:
-                ydl_opts["outtmpl"] = self._create_ydl_outtmpl("%(title)s - %(artist)s.%(ext)s")
+                ydl_opts["outtmpl"] = self._create_ydl_outtmpl("%(track,title)s - %(artist,uploader)s.%(ext)s")
 
                 acodec_filter = f"[acodec^={self.options.audio.codec}]" if self.options.audio.codec else ""
 
@@ -111,15 +111,15 @@ class YdlDownloader(QThread):
 
         match status:
             case "downloading":
-                total = data.get("total_bytes") or data.get("total_bytes_estimate")
-                downloaded = data.get("downloaded_bytes", 0)
+                total_bytes = data.get("total_bytes") or data.get("total_bytes_estimate") or 0
+                downloaded_bytes = data.get("downloaded_bytes", 0)
 
-                percent = downloaded / total * 100 if total else 0
+                percent = downloaded_bytes / total_bytes * 100 if total_bytes else 0
 
                 speed = data.get("speed")
                 eta = data.get("eta")
 
-                self.progressChanged.emit(percent, speed, eta)
+                self.progressChanged.emit(total_bytes, downloaded_bytes, percent, speed, eta)
             case "finished":
                 self.statusChanged.emit("Processing media")
 

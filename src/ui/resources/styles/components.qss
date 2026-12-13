@@ -1,71 +1,7 @@
-/* ===== QLabel ===== */
-QLabel {
-  color: #f4f0fa;
-}
-
-/* ===== QGroupBox ===== */
-QGroupBox {
-  margin-top: 10px;
-  border: 1px solid #332a42;
-  border-radius: 8px;
-  padding: 12px;
-  font-weight: bold;
-  font-size: 13px;
-}
-
-QGroupBox::title {
-  left: 10px;
-  padding: 0 5px;
-  color: #A49AAF;
-  subcontrol-origin: margin;
-}
-
-/* ===== QPushButton ===== */
-QPushButton {
-  border: none;
-  border-radius: 5px;
-  background-color: #8b5cf6;
-  padding: 10px 15px;
-  color: #f4f0fa;
-  font-weight: bold;
-}
-
-QPushButton:hover {
-  background-color: #a78bfa;
-}
-
-QPushButton:disabled {
-  background-color: #171320;
-  color: #71677f;
-}
-
-/* ===== QProgressBar ===== */
-/* QProgressBar {
-  border: 1px solid #332a42;
-  border-radius: 5px;
-  background-color: #211b2d;
-  height: 22px;
-  color: #f4f0fa;
-  text-align: center;
-}
-
-QProgressBar::chunk {
-  border-radius: 4px;
-  background-color: #22d3ee;
-} */
-
 /* ===== SearchInput ===== */
 #search-input__input {
 	padding: 11px 6px 11px 14px;
 	font-size: 13px;
-}
-
-#search-input__search-button,
-#search-input__paste-button {
-	border-radius: 9px;
-	padding: 0;
-	width: 42px;
-	height: 42px;
 }
 
 #search-input__search-button {
@@ -172,37 +108,10 @@ QProgressBar::chunk {
 	background-color: #171320;
 }
 
-/* ===== Segmented ===== */
-#segmented {
-  border: 1px solid #332A42;
-  border-radius: 5px;
-  background-color: #211B2D;
-}
-
-#segmented__button {
-  border: none;
-  border-radius: 4px;
-  background-color: transparent;
-  padding: 5px 8px;
-  color: #A49AAF;
-  spacing: 7px;
-  font-weight: 500;
-  font-size: 12px;
-}
-
-#segmented__button:hover:!checked {
-  background-color: #332A42;
-  color: #F4F0FA;
-}
-
-#segmented__button:checked {
-  background-color: #171320;
-  color: #F4F0FA;
-}
-
-/* ===== ProgressBar ===== */
+/* ===== DownloadProgressBar ===== */
 #download_progress_bar__title,
-#download_progress_bar__eta {
+#download_progress_bar__eta,
+#download_progress_bar__downloaded {
   color: #A49AAF;
   font-weight: 400;
   font-size: 12px;

@@ -1,5 +1,5 @@
 from PySide6.QtCore import Qt
-from PySide6.QtWidgets import QVBoxLayout
+from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout
 
 from downloaders import YdlDownloader
 from extractors import YdlExtractor
@@ -24,26 +24,41 @@ class DownloadsPage(BasePage):
     def _init_ui(self) -> None:
         self.search_input = SearchInput(placeholder="Paste video or media URL ...")
 
-        media_layout = QVBoxLayout()
-        media_layout.setSpacing(8)
+        media_layout = self._create_media_layout()
+        download_layout = self._create_download_layout()
+
+        self.content_layout.addWidget(self.search_input)
+        self.content_layout.addLayout(media_layout)
+        self.content_layout.addLayout(download_layout)
+        self.content_layout.addStretch()
+
+    def _create_media_layout(self) -> QVBoxLayout:
+        layout = QVBoxLayout()
+        layout.setSpacing(8)
 
         self.media_info = MediaInfoFrame()
         self.media_options = MediaOptionsFrame()
 
-        media_layout.addWidget(self.media_info)
-        media_layout.addWidget(self.media_options)
+        layout.addWidget(self.media_info)
+        layout.addWidget(self.media_options)
+
+        return layout
+
+    def _create_download_layout(self) -> QHBoxLayout:
+        layout = QHBoxLayout()
+        layout.setSpacing(16)
 
         self.download_button = self._create_download_button()
         self.progress_bar = DownloadProgressBar()
 
-        self.content_layout.addWidget(self.search_input)
-        self.content_layout.addLayout(media_layout)
-        self.content_layout.addWidget(self.download_button, 0, Qt.AlignmentFlag.AlignRight)
-        self.content_layout.addWidget(self.progress_bar)
-        self.content_layout.addStretch()
+        layout.addWidget(self.progress_bar, 1)
+        layout.addWidget(self.download_button, 0, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
+
+        return layout
 
     def _create_download_button(self) -> Button:
-        button = Button("Download")
+        button = Button()
+        button.setProperty("cssClass", "button--icon")
         button.setIcon(QIcons.DOWNWARD)
         button.hide()
 
@@ -55,6 +70,7 @@ class DownloadsPage(BasePage):
 
     def on_search(self, url: str) -> None:
         if not is_url(url):
+            ToastNotification.warning("Invalid URL", "Please enter a valid media URL")
             return
 
         self.search_input.set_loading(True)
@@ -98,8 +114,15 @@ class DownloadsPage(BasePage):
 
         self.downloader.start()
 
-    def on_progress_changed(self, percent: float, speed: float, eta: float) -> None:
-        self.progress_bar.set_progress(percent, speed, eta)
+    def on_progress_changed(
+        self,
+        total_bytes: float,
+        downloaded_bytes: float,
+        percent: float,
+        speed: float,
+        eta: float,
+    ) -> None:
+        self.progress_bar.set_progress(total_bytes, downloaded_bytes, percent, speed, eta)
 
     def on_status_сhanged(self, status: str) -> None:
         self.progress_bar.title.setText(status)

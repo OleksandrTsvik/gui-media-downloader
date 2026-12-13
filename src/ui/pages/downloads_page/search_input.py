@@ -47,6 +47,7 @@ class SearchInput(QWidget):
     def _create_search_button(self) -> Button:
         button = Button()
         button.setObjectName("search-input__search-button")
+        button.setProperty("cssClass", "button--icon")
         button.setIcon(QIcons.SEARCH)
 
         return button
@@ -54,6 +55,7 @@ class SearchInput(QWidget):
     def _create_paste_button(self) -> QPushButton:
         button = QPushButton()
         button.setObjectName("search-input__paste-button")
+        button.setProperty("cssClass", "button--icon")
         button.setIcon(QIcons.CLIPBOARD)
 
         return button

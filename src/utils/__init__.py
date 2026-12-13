@@ -1,6 +1,8 @@
+from .collection_utils import chunk, deep_find, deep_find_all, deep_get, one
 from .env_utils import getenv, getenv_bool, getenv_float, getenv_int
+from .humanize import humanize_byte_rate, humanize_bytes
 from .qt_utils import get_stylesheet
-from .type_converters_utils import humanize_byte_rate, parse_float, parse_int, seconds_to_time, time_to_seconds
+from .type_converters_utils import parse_float, parse_int, seconds_to_time, time_to_seconds
 from .url_utils import (
     extract_file_extension_from_url,
     extract_query_params,
@@ -20,6 +22,10 @@ from .url_utils import (
 
 
 __all__ = [
+    "chunk",
+    "deep_find",
+    "deep_find_all",
+    "deep_get",
     "extract_file_extension_from_url",
     "extract_query_params",
     "get_stylesheet",
@@ -28,6 +34,7 @@ __all__ = [
     "getenv_float",
     "getenv_int",
     "humanize_byte_rate",
+    "humanize_bytes",
     "is_facebook_url",
     "is_instagram_url",
     "is_linkedin_url",
@@ -38,6 +45,7 @@ __all__ = [
     "is_url",
     "is_youtube_music_url",
     "is_youtube_url",
+    "one",
     "parse_float",
     "parse_int",
     "remove_query_params",

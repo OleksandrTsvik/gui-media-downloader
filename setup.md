@@ -58,6 +58,7 @@ source .venv/Scripts/activate    # bash
   },
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
   "python.terminal.activateEnvironment": true,
+  "files.insertFinalNewline": true,
   "editor.rulers": [125],
   "python.testing.unittestArgs": ["-v", "-s", "./tests", "-p", "test_*.py"],
   "python.testing.pytestEnabled": false,
@@ -71,7 +72,6 @@ source .venv/Scripts/activate    # bash
   },
   "[qss]": {
     "editor.defaultFormatter": "esbenp.prettier-vscode",
-    "prettier.tabWidth": 2,
     "editor.tabSize": 2
   },
   "ruff.lineLength": 125,
