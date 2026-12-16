@@ -1,4 +1,4 @@
-from .ydl.ydl_downloader import YdlDownloader
+from downloaders.ydl.ydl_downloader import YdlDownloader
 
 
 __all__ = [

@@ -56,6 +56,9 @@ source .venv/Scripts/activate    # bash
   "workbench.editorAssociations": {
     "*.svg": "default"
   },
+  "files.associations": {
+    "*.spec": "python"
+  },
   "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
   "python.terminal.activateEnvironment": true,
   "files.insertFinalNewline": true,

@@ -8,7 +8,6 @@
 ```bash
 pip install -r requirements.txt
 
-pip install -U yt-dlp-ejs
 playwright install --with-deps chromium
 
 winget install ffmpeg                     # PowerShell
@@ -41,7 +40,7 @@ pyinstaller \
     --clean \
     --noconsole \
     --onefile \
-    --name "Media Downloader" \
+    --name "MediaDownloader" \
     --icon "src/ui/resources/icons/app.ico" \
     --add-data "src/ui/resources;src/ui/resources" \
     --collect-all yt_dlp \

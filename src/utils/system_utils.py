@@ -3,30 +3,47 @@ import sys
 from pathlib import Path
 
 
+BUNDLE_DIR = Path(sys._MEIPASS) if hasattr(sys, "_MEIPASS") else Path(__file__).resolve().parents[2]
+
+SRC_DIR = BUNDLE_DIR / "src"
+VENDOR_DIR = BUNDLE_DIR / "vendor"
+
+
 def is_running_as_executable() -> bool:
     return bool(getattr(sys, "frozen", False))
 
 
-def get_src_path() -> Path:
-    if is_running_as_executable():
-        return Path(sys._MEIPASS) / "src"
+def get_platform_info() -> tuple[str, str]:
+    match sys.platform:
+        case "win32":
+            platform = "windows"
+            extension = ".exe"
+        case "darwin":
+            platform = "macos"
+            extension = ""
+        case _:
+            platform = "linux"
+            extension = ""
 
-    return Path(__file__).resolve().parents[1]
+    return platform, extension
+
+
+def get_src_path() -> Path:
+    return SRC_DIR
 
 
 def get_ffmpeg_location() -> str | None:
-    extension = ".exe" if sys.platform == "win32" else ""
+    platform, extension = get_platform_info()
 
     if is_running_as_executable():
-        ffmpeg_location = Path(sys._MEIPASS) / "ffmpeg"
+        ffmpeg_dir = BUNDLE_DIR / "ffmpeg"
     else:
-        platform = "windows" if sys.platform == "win32" else "macos" if sys.platform == "darwin" else "linux"
-        ffmpeg_location = Path(__file__).resolve().parents[2] / "vendor" / "ffmpeg" / platform
+        ffmpeg_dir = VENDOR_DIR / "ffmpeg" / platform
 
-    ffmpeg = ffmpeg_location / f"ffmpeg{extension}"
+    ffmpeg = ffmpeg_dir / f"ffmpeg{extension}"
 
     if ffmpeg.is_file():
-        return str(ffmpeg_location)
+        return str(ffmpeg_dir)
 
     system_ffmpeg = shutil.which("ffmpeg")
 

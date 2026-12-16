@@ -3,6 +3,7 @@
 - [Structuring a Large PyQt Application](https://www.pythonguis.com/faq/structuring-a-large-pyqt-application/)
 - [CSS Selector for widget Class](https://www.pythonguis.com/faq/css-selector-for-widget-class/)
 - [Qt Style Sheets - QSS](https://leanpub.com/read/pyside6blueprints/15-qt-style-sheets---qss)
+- [Steps to Build Binary Executables for Python Code with GitHub Actions](https://dev.to/rahul_suryash/steps-to-build-binary-executables-for-python-code-with-github-actions-4k92)
 - [[stackoverflow] How can I check that a list has one and only one truthy value?](https://stackoverflow.com/q/16801322)
 - [[github] yt-dlp](https://github.com/yt-dlp/yt-dlp)
 - [[github] pyqttoast](https://github.com/niklashenning/pyqttoast)

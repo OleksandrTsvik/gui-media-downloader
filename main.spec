@@ -1,37 +1,62 @@
-# -*- mode: python ; coding: utf-8 -*-
 import sys
 from pathlib import Path
+from typing import Iterable
 
+from PyInstaller.building.api import EXE, PYZ
+from PyInstaller.building.build_main import Analysis
 from PyInstaller.utils.hooks import collect_all
 
 
-datas = [("src/ui/resources", "src/ui/resources")]
-binaries = []
-hiddenimports = []
-tmp_ret = collect_all('yt_dlp')
-datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
-tmp_ret = collect_all('yt_dlp_ejs')
-datas += tmp_ret[0]; binaries += tmp_ret[1]; hiddenimports += tmp_ret[2]
+PROJECT_ROOT = globals().get("SPECPATH")
+sys.path.insert(0, PROJECT_ROOT)
 
-if sys.platform == "win32":
-    ffmpeg_platform = "windows"
-    ffmpeg_extension = ".exe"
-elif sys.platform == "darwin":
-    ffmpeg_platform = "macos"
-    ffmpeg_extension = ""
-else:
-    ffmpeg_platform = "linux"
-    ffmpeg_extension = ""
 
-ffmpeg_dir = Path("vendor/ffmpeg") / ffmpeg_platform
+from src.utils import get_platform_info
 
-for executable in ("ffmpeg", "ffprobe"):
-    executable_path = ffmpeg_dir / f"{executable}{ffmpeg_extension}"
 
-    if not executable_path.exists():
-        raise FileNotFoundError(f"FFmpeg executable not found: {executable_path}")
+PACKAGES = ("yt_dlp", "yt_dlp_ejs")
 
-    binaries.append((str(executable_path), "ffmpeg"))
+VENDOR_DIR = Path("vendor")
+
+FFMPEG_EXECUTABLES = ("ffmpeg", "ffprobe")
+FFMPEG_PLATFORMS_DIR = VENDOR_DIR / "ffmpeg"
+
+
+def collect_packages(packages: Iterable[str]) -> tuple[list[tuple[str, str]], list[tuple[str, str]], list[str]]:
+    datas, binaries, hiddenimports = [], [], []
+
+    for package in packages:
+        pkg_datas, pkg_binaries, pkg_hiddenimports = collect_all(package)
+
+        datas += pkg_datas
+        binaries += pkg_binaries
+        hiddenimports += pkg_hiddenimports
+
+    return datas, binaries, hiddenimports
+
+
+def collect_ffmpeg() -> list[tuple[str, str]]:
+    platform, extension = get_platform_info()
+
+    ffmpeg_dir = FFMPEG_PLATFORMS_DIR / platform
+    binaries = []
+
+    for name in FFMPEG_EXECUTABLES:
+        path = ffmpeg_dir / f"{name}{extension}"
+
+        if not path.is_file():
+            raise FileNotFoundError(f"FFmpeg file not found: {path}")
+
+        binaries.append((str(path), "ffmpeg"))
+
+    return binaries
+
+
+datas, binaries, hiddenimports = collect_packages(PACKAGES)
+
+datas.append(("src/ui/resources", "src/ui/resources"))
+
+binaries += collect_ffmpeg()
 
 a = Analysis(
     ["src/main.py"],
