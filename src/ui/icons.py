@@ -33,8 +33,9 @@ class QIcons:
 
     VIDEO = load_icon("video.svg")
     AUDIO = load_icon("audio.svg")
-    FOLDER_OPEN = load_icon("folder-open.svg")
+    FOLDER = load_icon("folder.svg")
     DOWNWARD = load_icon("downward.svg")
+    FOLDER_OPEN = load_icon("folder-open.svg")
 
     LOADER = load_icon("loader.svg")
 

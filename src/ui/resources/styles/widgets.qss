@@ -22,7 +22,43 @@ QPushButton:disabled {
   color: #71677f;
 }
 
-QPushButton[cssClass="button--icon"] {
+QPushButton[cssClass~="button--solid"] {
+	border: none;
+	background-color: #8B5CF6;
+}
+
+QPushButton[cssClass~="button--solid"]:hover {
+	background-color: #A78BFA;
+}
+
+QPushButton[cssClass~="button--solid"]:pressed {
+	background-color: #7C3AED;
+}
+
+QPushButton[cssClass~="button--solid"]:disabled {
+  background-color: #171320;
+}
+
+QPushButton[cssClass~="button--outlined"] {
+	border: 1px solid #332A42;
+	background-color: #211B2D;
+}
+
+QPushButton[cssClass~="button--outlined"]:hover {
+	border-color: #8B5CF6;
+	background-color: #332A42;
+}
+
+QPushButton[cssClass~="button--outlined"]:pressed {
+	background-color: #171320;
+}
+
+QPushButton[cssClass~="button--outlined"]:disabled {
+	border-color: #171320;
+  background-color: #171320;
+}
+
+QPushButton[cssClass~="button--icon"] {
 	border-radius: 9px;
 	padding: 0;
 	width: 42px;

@@ -1,4 +1,7 @@
-from PySide6.QtCore import Qt
+from pathlib import Path
+
+from PySide6.QtCore import Qt, QUrl
+from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout
 
 from downloaders import YdlDownloader
@@ -46,20 +49,33 @@ class DownloadsPage(BasePage):
 
     def _create_download_layout(self) -> QHBoxLayout:
         layout = QHBoxLayout()
-        layout.setSpacing(16)
+        layout.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignRight)
+        layout.setSpacing(8)
 
-        self.download_button = self._create_download_button()
         self.progress_bar = DownloadProgressBar()
+        self.download_button = self._create_download_button()
+        self.open_output_dir_button = self._create_open_output_dir_button()
 
-        layout.addWidget(self.progress_bar, 1)
-        layout.addWidget(self.download_button, 0, Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
+        layout.addWidget(self.progress_bar, stretch=1)
+        layout.addStretch()
+        layout.addSpacing(8)
+        layout.addWidget(self.open_output_dir_button, stretch=0)
+        layout.addWidget(self.download_button, stretch=0)
 
         return layout
 
     def _create_download_button(self) -> Button:
         button = Button()
-        button.setProperty("cssClass", "button--icon")
+        button.setCssClass("button--solid", "button--icon")
         button.setIcon(QIcons.DOWNWARD)
+        button.hide()
+
+        return button
+
+    def _create_open_output_dir_button(self) -> Button:
+        button = Button()
+        button.setCssClass("button--outlined", "button--icon")
+        button.setIcon(QIcons.FOLDER_OPEN)
         button.hide()
 
         return button
@@ -67,6 +83,7 @@ class DownloadsPage(BasePage):
     def _init_events(self) -> None:
         self.search_input.searchRequested.connect(self.on_search)
         self.download_button.clicked.connect(self.on_download_button_clicked)
+        self.open_output_dir_button.clicked.connect(self.on_open_output_dir_button_clicked)
 
     def on_search(self, url: str) -> None:
         if not is_url(url):
@@ -79,6 +96,7 @@ class DownloadsPage(BasePage):
         self.media_options.hide()
         self.progress_bar.hide()
         self.download_button.hide()
+        self.open_output_dir_button.hide()
 
         self.extractor = YdlExtractor(url)
 
@@ -98,7 +116,9 @@ class DownloadsPage(BasePage):
         self.download_button.show()
 
     def on_download_button_clicked(self) -> None:
+        self.search_input.setDisabled(True)
         self.download_button.set_loading(True)
+        self.open_output_dir_button.hide()
 
         self.downloader = YdlDownloader(self.media_options.get_selected_options())
 
@@ -129,6 +149,7 @@ class DownloadsPage(BasePage):
 
     def on_download_finished(self, folder: str) -> None:
         self.progress_bar.hide()
+        self.open_output_dir_button.show()
 
         ToastNotification.success("Done", f"Saved to folder:\n{folder}")
 
@@ -144,3 +165,12 @@ class DownloadsPage(BasePage):
 
         self.search_input.set_loading(False)
         self.download_button.set_loading(False)
+
+    def on_open_output_dir_button_clicked(self) -> None:
+        output_path = Path(self.media_options.get_output_dir())
+
+        if output_path.is_file():
+            output_path = output_path.parent
+
+        if output_path.is_dir():
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(output_path)))

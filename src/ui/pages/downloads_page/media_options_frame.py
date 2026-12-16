@@ -99,7 +99,7 @@ class MediaOptionsFrame(QFrame):
 
         button = QPushButton(default_path)
         button.setObjectName("media-options__path-button")
-        button.setIcon(QIcons.FOLDER_OPEN)
+        button.setIcon(QIcons.FOLDER)
 
         return button
 
@@ -165,7 +165,7 @@ class MediaOptionsFrame(QFrame):
 
     def get_selected_options(self) -> MediaOptions:
         media_type = self._media_type_selector.current_value()
-        output_dir = self._browse_button.text().strip()
+        output_dir = self.get_output_dir()
 
         video_options = MediaVideoOptions(
             quality=self._get_selected_video_quality(),
@@ -186,6 +186,9 @@ class MediaOptionsFrame(QFrame):
             video=video_options,
             audio=audio_options,
         )
+
+    def get_output_dir(self) -> str:
+        return self._browse_button.text().strip()
 
     def _get_selected_video_quality(self) -> int | None:
         if self._video_quality.currentIndex() == 0:

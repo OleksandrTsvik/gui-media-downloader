@@ -25,20 +25,22 @@ class Button(QPushButton):
             position_strategy=self._spinner_position_strategy,
         )
 
+    def setCssClass(self, *classes: str) -> None:
+        self.setProperty("cssClass", " ".join(classes))
+
     def set_loading(self, loading: bool) -> None:
         if self._loading == loading:
             return
 
         self._loading = loading
+        self.setDisabled(loading)
 
         if loading:
-            self.setEnabled(False)
             self._reserve_spinner_space()
             self._spinner.start()
         else:
             self._spinner.stop()
             self._restore_icon()
-            self.setEnabled(True)
 
     def _reserve_spinner_space(self) -> None:
         self._original_icon = self.icon()

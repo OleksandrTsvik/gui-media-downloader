@@ -5,7 +5,7 @@ import yt_dlp
 from PySide6.QtCore import QThread, Signal
 from yt_dlp.utils import DownloadCancelled
 
-from config import FFMPEG_LOCATION, IS_DEVELOPMENT, IS_PRODUCTION
+from config import YDL_DEFAULT_OPTS
 from models import MediaOptions, MediaType
 
 
@@ -52,12 +52,8 @@ class YdlDownloader(QThread):
         os.makedirs(self.options.output_dir, exist_ok=True)
 
         ydl_opts = {
-            "noplaylist": True,
+            **YDL_DEFAULT_OPTS,
             "progress_hooks": [self._progress_hook],
-            "ffmpeg_location": FFMPEG_LOCATION,
-            "quiet": IS_PRODUCTION,
-            "no_warnings": IS_PRODUCTION,
-            "verbose": IS_DEVELOPMENT,
         }
 
         match self.options.media_type:

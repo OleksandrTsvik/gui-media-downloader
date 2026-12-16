@@ -30,7 +30,7 @@ class MediaInfoFrame(QFrame):
         info_layout = self._create_info_layout()
 
         main_layout.addWidget(self._thumbnail)
-        main_layout.addLayout(info_layout, 1)
+        main_layout.addLayout(info_layout, stretch=1)
 
     def _create_thumbnail(self) -> Thumbnail:
         thumbnail = Thumbnail(placeholder="No preview")

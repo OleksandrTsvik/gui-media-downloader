@@ -32,6 +32,10 @@ def get_src_path() -> Path:
     return SRC_DIR
 
 
+def get_node_location() -> str:
+    return shutil.which("node") or "C:\\Program Files\\nodejs\\node.exe"
+
+
 def get_ffmpeg_location() -> str | None:
     platform, extension = get_platform_info()
 

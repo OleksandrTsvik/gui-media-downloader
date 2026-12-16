@@ -29,7 +29,7 @@ class SearchInput(QWidget):
         self.search_button = self._create_search_button()
         self.paste_button = self._create_paste_button()
 
-        layout.addWidget(self.input, 1)
+        layout.addWidget(self.input, stretch=1)
         layout.addWidget(self.search_button)
         layout.addWidget(self.paste_button)
 
@@ -46,16 +46,14 @@ class SearchInput(QWidget):
 
     def _create_search_button(self) -> Button:
         button = Button()
-        button.setObjectName("search-input__search-button")
-        button.setProperty("cssClass", "button--icon")
+        button.setCssClass("button--solid", "button--icon")
         button.setIcon(QIcons.SEARCH)
 
         return button
 
     def _create_paste_button(self) -> QPushButton:
-        button = QPushButton()
-        button.setObjectName("search-input__paste-button")
-        button.setProperty("cssClass", "button--icon")
+        button = Button()
+        button.setCssClass("button--outlined", "button--icon")
         button.setIcon(QIcons.CLIPBOARD)
 
         return button
@@ -82,11 +80,12 @@ class SearchInput(QWidget):
             self.input.setFocus()
 
     def set_loading(self, loading: bool) -> None:
+        self.setDisabled(loading)
         self.input.setReadOnly(loading)
 
         if self.clear_button:
-            self.clear_button.setEnabled(not loading)
+            self.clear_button.setDisabled(loading)
             self.clear_button.setIcon(QIcons.CLEAR)
 
         self.search_button.set_loading(loading)
-        self.paste_button.setEnabled(not loading)
+        self.paste_button.setDisabled(loading)
