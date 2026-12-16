@@ -1,4 +1,4 @@
-from extractors.ydl.ydl_extractor import YdlExtractor
+from .ydl.ydl_extractor import YdlExtractor
 
 
 __all__ = [

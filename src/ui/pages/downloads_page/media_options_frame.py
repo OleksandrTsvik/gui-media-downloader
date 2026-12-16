@@ -3,7 +3,7 @@ import os
 from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QComboBox, QFileDialog, QFrame, QLabel, QPushButton, QVBoxLayout, QWidget
 
-from models import MediaAudioOptions, MediaOptions, MediaType, MediaVideoOptions
+from models import MediaAudioOptions, MediaFormat, MediaInfo, MediaOptions, MediaType, MediaVideoOptions
 from ui import QIcons
 from ui.widgets import FlowLayout, Segmented, SegmentedOption
 from utils import one
@@ -180,8 +180,8 @@ class MediaOptionsFrame(QFrame):
         )
 
         return MediaOptions(
-            media_type=media_type,
             original_url=self.original_url,
+            media_type=media_type,
             output_dir=output_dir,
             video=video_options,
             audio=audio_options,
@@ -214,12 +214,11 @@ class MediaOptionsFrame(QFrame):
         if folder:
             self._browse_button.setText(folder)
 
-    def set_info(self, info: dict) -> None:
-        self.original_url = info.get("original_url")
-        formats = info.get("formats", [])
+    def set_info(self, info: MediaInfo) -> None:
+        self.original_url = info.url
 
-        video_formats = self._extract_video_formats(formats)
-        audio_formats = self._extract_audio_formats(formats)
+        video_formats = self._extract_video_formats(info.formats)
+        audio_formats = self._extract_audio_formats(info.formats)
 
         has_video = bool(video_formats)
         has_audio = bool(audio_formats)
@@ -238,40 +237,28 @@ class MediaOptionsFrame(QFrame):
 
         self._update_video_qualities(video_formats)
         self._update_extensions(self._video_extension, self._video_extension_container, video_formats, preferred="mp4")
-        self._update_codecs(self._video_codec, self._video_codec_container, video_formats, "vcodec")
+        self._update_video_codecs(video_formats)
 
         self._update_audio_bitrates(audio_formats)
         self._update_extensions(self._audio_extension, self._audio_extension_container, audio_formats, preferred="mp3")
-        self._update_codecs(self._audio_codec, self._audio_codec_container, audio_formats, "acodec")
+        self._update_audio_codecs(audio_formats)
 
         self.show()
 
-    def _extract_video_formats(self, formats: list[dict]) -> list[dict]:
-        return [f for f in formats if self._has_video_codec(f)]
+    def _extract_video_formats(self, formats: list[MediaFormat]) -> list[MediaFormat]:
+        return [format for format in formats if format.video_codec]
 
-    def _extract_audio_formats(self, formats: list[dict]) -> list[dict]:
-        return [format for format in formats if self._has_audio_codec(format) and not self._has_video_codec(format)]
+    def _extract_audio_formats(self, formats: list[MediaFormat]) -> list[MediaFormat]:
+        return [format for format in formats if format.audio_codec and not format.video_codec]
 
-    def _has_codec(self, codec: str | None) -> bool:
-        return codec not in (None, "none")
-
-    def _has_video_codec(self, format: dict) -> bool:
-        return self._has_codec(format.get("vcodec"))
-
-    def _has_audio_codec(self, format: dict) -> bool:
-        return self._has_codec(format.get("acodec"))
-
-    def _base_codec(self, codec: str) -> str:
-        return codec.split(".", 1)[0]
-
-    def _update_video_qualities(self, formats: list[dict]) -> None:
+    def _update_video_qualities(self, formats: list[MediaFormat]) -> None:
         self._video_quality.clear()
 
         qualities = sorted(
             {
                 min(dimensions)
                 for format in formats
-                if (dimensions := [size for size in (format.get("height"), format.get("width")) if size])
+                if (dimensions := [size for size in (format.height, format.width) if size])
             },
             reverse=True,
         )
@@ -286,10 +273,13 @@ class MediaOptionsFrame(QFrame):
 
             self._video_quality.addItem(label, quality)
 
-    def _update_audio_bitrates(self, formats: list[dict]) -> None:
+    def _update_audio_bitrates(self, formats: list[MediaFormat]) -> None:
         self._audio_bitrate.clear()
 
-        available_bitrates = {round(bitrate) for format in formats if (bitrate := format.get("abr") or format.get("tbr"))}
+        available_bitrates = {
+            round(bitrate) for format in formats if (bitrate := format.audio_bitrate or format.total_bitrate)
+        }
+
         bitrates = sorted(available_bitrates | DEFAULT_AUDIO_BITRATES, reverse=True)
 
         if not bitrates:
@@ -306,12 +296,12 @@ class MediaOptionsFrame(QFrame):
         self,
         combo_box: QComboBox,
         container: QWidget,
-        formats: list[dict],
+        formats: list[MediaFormat],
         preferred: str | None = None,
     ) -> None:
         combo_box.clear()
 
-        available_extensions = {format.get("ext") for format in formats if format.get("ext")}
+        available_extensions = {format.extension for format in formats if format.extension}
         extensions = sorted(available_extensions - {preferred}, reverse=True)
 
         if preferred:
@@ -324,10 +314,21 @@ class MediaOptionsFrame(QFrame):
         for extension in extensions:
             combo_box.addItem(extension.upper(), extension)
 
-    def _update_codecs(self, combo_box: QComboBox, container: QWidget, formats: list[dict], codec_key: str) -> None:
-        combo_box.clear()
+    def _update_video_codecs(self, formats: list[MediaFormat]) -> None:
+        codecs = {self._base_codec(format.video_codec) for format in formats if format.video_codec}
 
-        codecs = {self._base_codec(format.get(codec_key)) for format in formats if self._has_codec(codec_key)}
+        self._update_codecs(self._video_codec, self._video_codec_container, codecs)
+
+    def _update_audio_codecs(self, formats: list[MediaFormat]) -> None:
+        codecs = {self._base_codec(format.audio_codec) for format in formats if format.audio_codec}
+
+        self._update_codecs(self._audio_codec, self._audio_codec_container, codecs)
+
+    def _base_codec(self, codec: str) -> str:
+        return codec.split(".", 1)[0]
+
+    def _update_codecs(self, combo_box: QComboBox, container: QWidget, codecs: set[str]) -> None:
+        combo_box.clear()
 
         if not codecs:
             container.hide()

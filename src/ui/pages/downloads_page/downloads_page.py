@@ -6,6 +6,7 @@ from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout
 
 from downloaders import YdlDownloader
 from extractors import YdlExtractor
+from models import MediaInfo
 from ui import QIcons
 from ui.widgets import Button, ToastNotification
 from utils import is_url
@@ -107,7 +108,7 @@ class DownloadsPage(BasePage):
 
         self.extractor.start()
 
-    def on_info_loaded(self, info: dict) -> None:
+    def on_info_loaded(self, info: MediaInfo) -> None:
         if not info:
             return
 

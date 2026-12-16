@@ -6,9 +6,11 @@ from yt_dlp.utils import DownloadCancelled
 
 from config import YDL_DEFAULT_OPTS
 
+from .ydl_media_info_parser import YdlMediaInfoParser
+
 
 class YdlExtractor(QThread):
-    infoLoaded = Signal(dict)
+    infoLoaded = Signal(object)
     errorOccurred = Signal(str)
     cancelled = Signal()
 
@@ -43,7 +45,9 @@ class YdlExtractor(QThread):
             self.cancelled.emit()
             return
 
-        self.infoLoaded.emit(info)
+        media_info = YdlMediaInfoParser.parse(info)
+
+        self.infoLoaded.emit(media_info)
 
     def cancel(self) -> None:
         self.cancel_event.set()

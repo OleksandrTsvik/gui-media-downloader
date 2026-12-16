@@ -1,12 +1,10 @@
-from datetime import datetime
-
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 
+from models import MediaInfo
 from ui import QIcons
 from ui.widgets import FlowLayout, Thumbnail
-from utils import seconds_to_time
 
 
 class MediaInfoFrame(QFrame):
@@ -106,24 +104,22 @@ class MediaInfoFrame(QFrame):
 
         return widget
 
-    def set_info(self, info: dict) -> None:
+    def set_info(self, info: MediaInfo) -> None:
         if not info:
             self.hide()
             return
 
-        self._thumbnail.load(info.get("thumbnail"))
-        self._set_duration(info.get("duration"))
-        self._set_title(info.get("title") or info.get("fulltitle"))
-        self._set_channel(info.get("channel") or info.get("uploader"))
-        self._set_views(info.get("view_count"))
-        self._set_likes(info.get("like_count"))
-        self._set_date(info.get("upload_date"))
+        self._thumbnail.load(info.thumbnail)
+        self._set_duration(info.duration_string)
+        self._set_title(info.title)
+        self._set_channel(info.channel)
+        self._set_views(info.view_count)
+        self._set_likes(info.like_count)
+        self._set_date(info.upload_date)
 
         self.show()
 
-    def _set_duration(self, seconds: int) -> None:
-        duration = seconds_to_time(seconds)
-
+    def _set_duration(self, duration: str | None) -> None:
         if duration:
             self._duration_label.setText(duration)
             self._update_duration_position()
@@ -131,33 +127,33 @@ class MediaInfoFrame(QFrame):
         else:
             self._duration_label.hide()
 
-    def _set_title(self, title: str) -> None:
+    def _set_title(self, title: str | None) -> None:
         self._title_label.setText(title or "Unknown title")
 
-    def _set_channel(self, channel: str) -> None:
+    def _set_channel(self, channel: str | None) -> None:
         if channel:
             self._channel_label.setText(channel)
             self._channel_widget.show()
         else:
             self._channel_widget.hide()
 
-    def _set_views(self, views: int) -> None:
+    def _set_views(self, views: int | None) -> None:
         if views:
             self._views_label.setText(f"{views:,}".replace(",", " "))
             self._views_widget.show()
         else:
             self._views_widget.hide()
 
-    def _set_likes(self, likes: int) -> None:
+    def _set_likes(self, likes: int | None) -> None:
         if likes:
             self._likes_label.setText(f"{likes:,}".replace(",", " "))
             self._likes_widget.show()
         else:
             self._likes_widget.hide()
 
-    def _set_date(self, date: str) -> None:
+    def _set_date(self, date: str | None) -> None:
         if date:
-            self._date_label.setText(datetime.strptime(date, "%Y%m%d").strftime("%d.%m.%Y"))
+            self._date_label.setText(date)
             self._date_widget.show()
         else:
             self._date_widget.hide()
