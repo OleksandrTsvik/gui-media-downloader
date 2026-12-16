@@ -17,6 +17,8 @@ QUALITY_BADGES = (
     (720, "HD"),
 )
 
+DEFAULT_AUDIO_BITRATES = {32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320}
+
 
 class MediaOptionsFrame(QFrame):
     optionsChanged = Signal(object)
@@ -284,16 +286,16 @@ class MediaOptionsFrame(QFrame):
     def _update_audio_bitrates(self, formats: list[dict]) -> None:
         self._audio_bitrate.clear()
 
-        qualities = sorted(
-            {round(bitrate) for format in formats if (bitrate := format.get("abr") or format.get("tbr"))},
-            reverse=True,
-        )
+        available_bitrates = {round(bitrate) for format in formats if (bitrate := format.get("abr") or format.get("tbr"))}
+        bitrates = sorted(available_bitrates | DEFAULT_AUDIO_BITRATES, reverse=True)
 
-        if not qualities:
+        if not bitrates:
             self._audio_bitrate_container.hide()
             return
 
-        for quality in qualities:
+        self._audio_bitrate.addItem("Auto", 0)
+
+        for quality in bitrates:
             label = f"{quality} kbps"
             self._audio_bitrate.addItem(label, quality)
 
@@ -306,18 +308,17 @@ class MediaOptionsFrame(QFrame):
     ) -> None:
         combo_box.clear()
 
-        extensions = {format.get("ext") for format in formats if format.get("ext")}
+        available_extensions = {format.get("ext") for format in formats if format.get("ext")}
+        extensions = sorted(available_extensions - {preferred}, reverse=True)
+
+        if preferred:
+            extensions.insert(0, preferred)
 
         if not extensions:
             container.hide()
             return
 
-        sorted_extensions = sorted(extensions - {preferred}, reverse=True)
-
-        if preferred:
-            sorted_extensions.insert(0, preferred)
-
-        for extension in sorted_extensions:
+        for extension in extensions:
             combo_box.addItem(extension.upper(), extension)
 
     def _update_codecs(self, combo_box: QComboBox, container: QWidget, formats: list[dict], codec_key: str) -> None:

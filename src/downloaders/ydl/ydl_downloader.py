@@ -88,7 +88,7 @@ class YdlDownloader(QThread):
                     {
                         "key": "FFmpegExtractAudio",
                         "preferredcodec": self.options.audio.extension,
-                        "preferredquality": self.options.audio.bitrate,
+                        "preferredquality": str(self.options.audio.bitrate),
                     },
                     {
                         "key": "EmbedThumbnail",
