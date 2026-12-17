@@ -1,7 +1,7 @@
 from datetime import datetime
 
 from models import MediaFormat, MediaInfo, MediaPlaylistEntry
-from utils import seconds_to_time
+from utils import estimate_file_size, parse_int
 
 
 class YdlMediaInfoParser:
@@ -12,7 +12,7 @@ class YdlMediaInfoParser:
             title=cls._parse_title(info),
             channel=cls._parse_channel(info),
             thumbnail=cls._parse_thumbnail(info),
-            duration_string=cls._parse_duration_string(info),
+            duration=cls._parse_duration(info),
             view_count=cls._parse_view_count(info),
             like_count=cls._parse_like_count(info),
             upload_date=cls._parse_upload_date(info),
@@ -55,8 +55,8 @@ class YdlMediaInfoParser:
         return None
 
     @classmethod
-    def _parse_duration_string(cls, info: dict) -> str | None:
-        return seconds_to_time(info.get("duration"))
+    def _parse_duration(cls, info: dict) -> int | None:
+        return info.get("duration")
 
     @classmethod
     def _parse_view_count(cls, info: dict) -> int | None:
@@ -76,21 +76,58 @@ class YdlMediaInfoParser:
     @classmethod
     def _parse_formats(cls, info: dict) -> list[MediaFormat]:
         if formats := info.get("formats"):
-            return [cls._parse_media_format(format) for format in formats]
+            return [cls._parse_media_format(info, format) for format in formats]
 
         return []
 
     @classmethod
-    def _parse_media_format(cls, format: dict) -> MediaFormat:
+    def _parse_media_format(cls, info: dict, format: dict) -> MediaFormat:
         return MediaFormat(
-            height=format.get("height"),
-            width=format.get("width"),
-            video_codec=cls._empty_to_none(format.get("vcodec")),
-            audio_codec=cls._empty_to_none(format.get("acodec")),
-            audio_bitrate=format.get("abr"),
+            video_quality=cls._parse_video_quality(format),
+            video_codec=cls._parse_video_codec(format),
+            audio_bitrate=cls._parse_audio_bitrate(format),
+            audio_codec=cls._parse_audio_codec(format),
             total_bitrate=format.get("tbr"),
             extension=format.get("ext"),
+            filesize=cls._parse_filesize(info, format),
         )
+
+    @classmethod
+    def _parse_video_quality(cls, format: dict) -> int | None:
+        height = parse_int(format.get("height"))
+        width = parse_int(format.get("width"))
+
+        return min(height, width)
+
+    @classmethod
+    def _parse_video_codec(cls, format: dict) -> str | None:
+        return cls._empty_to_none(format.get("vcodec"))
+
+    @classmethod
+    def _parse_audio_bitrate(cls, format: dict) -> int | None:
+        bitrate = format.get("abr")
+
+        if not bitrate and not cls._parse_video_codec(format) and cls._parse_audio_codec(format):
+            bitrate = format.get("tbr")
+
+        return round(bitrate) if bitrate else None
+
+    @classmethod
+    def _parse_audio_codec(cls, format: dict) -> str | None:
+        return cls._empty_to_none(format.get("acodec"))
+
+    @classmethod
+    def _parse_filesize(cls, info: dict, format: dict) -> int | None:
+        if filesize := parse_int(format.get("filesize") or format.get("filesize_approx"), None):
+            return filesize
+
+        duration = info.get("duration")
+        bitrate = format.get("tbr") or format.get("abr")
+
+        if duration and bitrate:
+            return estimate_file_size(duration, bitrate)
+
+        return None
 
     @classmethod
     def _parse_playlist(cls, info: dict) -> list[MediaPlaylistEntry] | None:
@@ -106,7 +143,7 @@ class YdlMediaInfoParser:
             title=cls._parse_title(entry),
             channel=cls._parse_channel(entry),
             thumbnail=cls._parse_thumbnail(entry),
-            duration_string=cls._parse_duration_string(entry),
+            duration=cls._parse_duration(entry),
             view_count=cls._parse_view_count(entry),
         )
 

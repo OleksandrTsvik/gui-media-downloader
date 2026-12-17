@@ -2,7 +2,7 @@
 
 ## 🔧 .venv
 
-### Creating virtual environments
+### Creating a virtual environment
 
 ```bash
 python -m venv .venv
@@ -15,6 +15,45 @@ source .venv/Scripts/activate    # bash
 .venv/Scripts/activate.bat       # cmd
 .venv/Scripts/Activate.ps1       # PowerShell
 ```
+
+### Update Python version in virtual environment
+
+1. Activate the current virtual environment and update requirements.txt if necessary:
+
+```bash
+source .venv/bin/activate
+pip freeze > requirements.txt
+deactivate
+```
+
+2. Install new Python version (if not already installed)
+3. Check the installed Python versions:
+
+```bash
+py -0                           # PowerShell
+```
+
+4. Remove the existing virtual environment and create a new one using the desired Python version:
+
+```bash
+rm -rf .venv
+py -3.13 -m venv .venv          # PowerShell
+```
+
+5. Activate the new virtual environment and reinstall dependencies:
+
+```bash
+source .venv/bin/activate
+pip install -r requirements.txt
+```
+
+6. Verify the Python version:
+
+```bash
+python --version
+```
+
+> Replace 3.13 with the desired Python version. Make sure the corresponding Python version is installed before creating the virtual environment.
 
 ## 🧩 VS Code
 

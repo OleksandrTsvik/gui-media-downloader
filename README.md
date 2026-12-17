@@ -2,7 +2,7 @@
 
 ## 🚀 How-to run
 
-1. Install Python `3.12.6` and Node.js `23 or later`.
+1. Install Python `3.13` and Node.js `23 or later`.
 2. Install required dependencies:
 
 ```bash
@@ -28,6 +28,12 @@ python src/main.py
 pip install pipreqs
 pipreqs --mapping-file package-mapping.txt --ignore .venv --force .
 ```
+
+2. Manually review the generated `requirements.txt`:
+   - Verify that all required packages are listed and package names are correct.
+   - Add any missing dependencies that `pipreqs` cannot detect automatically, such as build tools (e.g. PyInstaller).
+   - Check that the listed versions are compatible with the project.
+   - Remove any unused dependencies.
 
 ## 📦 pyinstaller
 

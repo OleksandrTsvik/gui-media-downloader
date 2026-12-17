@@ -5,6 +5,7 @@ from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
 from models import MediaInfo
 from ui import QIcons
 from ui.widgets import FlowLayout, Thumbnail
+from utils import seconds_to_time
 
 
 class MediaInfoFrame(QFrame):
@@ -110,7 +111,7 @@ class MediaInfoFrame(QFrame):
             return
 
         self._thumbnail.load(info.thumbnail)
-        self._set_duration(info.duration_string)
+        self._set_duration(info.duration)
         self._set_title(info.title)
         self._set_channel(info.channel)
         self._set_views(info.view_count)
@@ -119,9 +120,9 @@ class MediaInfoFrame(QFrame):
 
         self.show()
 
-    def _set_duration(self, duration: str | None) -> None:
-        if duration:
-            self._duration_label.setText(duration)
+    def _set_duration(self, duration: int | None) -> None:
+        if duration_text := seconds_to_time(duration):
+            self._duration_label.setText(duration_text)
             self._update_duration_position()
             self._duration_label.show()
         else:

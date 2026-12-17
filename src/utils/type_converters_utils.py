@@ -1,11 +1,11 @@
-def parse_int(text: str, default: int = 0) -> int:
+def parse_int[TValue = int](text: str, default: TValue = 0) -> int | TValue:
     try:
         return int(text)
     except Exception:
         return default
 
 
-def parse_float(text: str, default: float = 0.0) -> float:
+def parse_float[TValue = float](text: str, default: TValue = 0.0) -> float | TValue:
     try:
         return float(text)
     except Exception:

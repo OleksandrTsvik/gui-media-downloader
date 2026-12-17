@@ -72,6 +72,16 @@
 	background-color: #171320;
 }
 
+#media-options__filesize {
+  border: 1px solid #332A42;
+  border-radius: 5px;
+  background-color: #211B2D;
+  padding: 8px;
+  min-width: 80px;
+  color: #F4F0FA;
+  font-weight: 500;
+}
+
 /* ===== DownloadProgressBar ===== */
 #download_progress_bar__title,
 #download_progress_bar__eta,

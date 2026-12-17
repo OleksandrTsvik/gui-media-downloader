@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QComboBox, QFileDialog, QFrame, QLabel, QPushButto
 from models import MediaAudioOptions, MediaFormat, MediaInfo, MediaOptions, MediaType, MediaVideoOptions
 from ui import QIcons
 from ui.widgets import FlowLayout, Segmented, SegmentedOption
-from utils import one
+from utils import estimate_file_size, humanize_bytes, one
 
 
 QUALITY_BADGES = (
@@ -17,7 +17,7 @@ QUALITY_BADGES = (
     (720, "HD"),
 )
 
-DEFAULT_AUDIO_BITRATES = {32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320}
+DEFAULT_AUDIO_BITRATES = [32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]
 
 
 class MediaOptionsFrame(QFrame):
@@ -32,7 +32,7 @@ class MediaOptionsFrame(QFrame):
         self._init_events()
 
     def _init_state(self) -> None:
-        self.original_url = None
+        self.info = None
 
     def _init_widget(self) -> None:
         self.setObjectName("media-options")
@@ -58,6 +58,7 @@ class MediaOptionsFrame(QFrame):
         self._audio_codec = QComboBox()
 
         self._browse_button = self._create_browse_button()
+        self._filesize = self._create_filesize()
 
         self._media_type_selector_container = self._create_option_container(self._media_type_selector, "Type")
 
@@ -70,6 +71,7 @@ class MediaOptionsFrame(QFrame):
         self._audio_codec_container = self._create_option_container(self._audio_codec, "acodec")
 
         self._browse_button_container = self._create_option_container(self._browse_button, "Save to")
+        self._filesize_container = self._create_option_container(self._filesize, "Estimated size")
 
         options_layout.addWidget(self._media_type_selector_container)
 
@@ -82,6 +84,7 @@ class MediaOptionsFrame(QFrame):
         options_layout.addWidget(self._audio_codec_container)
 
         options_layout.addWidget(self._browse_button_container)
+        options_layout.addWidget(self._filesize_container)
 
         main_layout.addWidget(options_frame)
 
@@ -102,6 +105,12 @@ class MediaOptionsFrame(QFrame):
         button.setIcon(QIcons.FOLDER)
 
         return button
+
+    def _create_filesize(self) -> QLabel:
+        label = QLabel()
+        label.setObjectName("media-options__filesize")
+
+        return label
 
     def _create_option_container(self, widget: QWidget, title: str) -> QWidget:
         label = QLabel(title)
@@ -162,6 +171,7 @@ class MediaOptionsFrame(QFrame):
 
     def _emit_options_changed(self) -> None:
         self.optionsChanged.emit(self.get_selected_options())
+        self._update_filesize()
 
     def get_selected_options(self) -> MediaOptions:
         media_type = self._media_type_selector.current_value()
@@ -180,7 +190,7 @@ class MediaOptionsFrame(QFrame):
         )
 
         return MediaOptions(
-            original_url=self.original_url,
+            original_url=self.info.url,
             media_type=media_type,
             output_dir=output_dir,
             video=video_options,
@@ -213,9 +223,10 @@ class MediaOptionsFrame(QFrame):
 
         if folder:
             self._browse_button.setText(folder)
+            self._emit_options_changed()
 
     def set_info(self, info: MediaInfo) -> None:
-        self.original_url = info.url
+        self.info = info
 
         video_formats = self._extract_video_formats(info.formats)
         audio_formats = self._extract_audio_formats(info.formats)
@@ -243,25 +254,20 @@ class MediaOptionsFrame(QFrame):
         self._update_extensions(self._audio_extension, self._audio_extension_container, audio_formats, preferred="mp3")
         self._update_audio_codecs(audio_formats)
 
+        self._update_filesize()
+
         self.show()
 
     def _extract_video_formats(self, formats: list[MediaFormat]) -> list[MediaFormat]:
-        return [format for format in formats if format.video_codec]
+        return [format for format in formats if format.is_video()]
 
     def _extract_audio_formats(self, formats: list[MediaFormat]) -> list[MediaFormat]:
-        return [format for format in formats if format.audio_codec and not format.video_codec]
+        return [format for format in formats if format.is_audio()]
 
     def _update_video_qualities(self, formats: list[MediaFormat]) -> None:
         self._video_quality.clear()
 
-        qualities = sorted(
-            {
-                min(dimensions)
-                for format in formats
-                if (dimensions := [size for size in (format.height, format.width) if size])
-            },
-            reverse=True,
-        )
+        qualities = sorted({format.video_quality for format in formats if format.video_quality}, reverse=True)
 
         if not qualities:
             self._video_quality_container.hide()
@@ -276,11 +282,8 @@ class MediaOptionsFrame(QFrame):
     def _update_audio_bitrates(self, formats: list[MediaFormat]) -> None:
         self._audio_bitrate.clear()
 
-        available_bitrates = {
-            round(bitrate) for format in formats if (bitrate := format.audio_bitrate or format.total_bitrate)
-        }
-
-        bitrates = sorted(available_bitrates | DEFAULT_AUDIO_BITRATES, reverse=True)
+        available_bitrates = {format.audio_bitrate for format in formats if format.audio_bitrate}
+        bitrates = sorted(available_bitrates.union(DEFAULT_AUDIO_BITRATES), reverse=True)
 
         if not bitrates:
             self._audio_bitrate_container.hide()
@@ -338,3 +341,42 @@ class MediaOptionsFrame(QFrame):
 
         for codec in sorted(codecs):
             combo_box.addItem(codec.upper(), codec)
+
+    def _update_filesize(self) -> None:
+        filesize = self._get_selected_filesize()
+        filesize_text = humanize_bytes(filesize)
+
+        if filesize and filesize_text:
+            self._filesize.setText(f"\u2248 {filesize_text}")
+            self._filesize_container.show()
+        else:
+            self._filesize_container.hide()
+
+    def _get_selected_filesize(self) -> int | None:
+        media_type = self._media_type_selector.current_value()
+
+        match media_type:
+            case MediaType.VIDEO:
+                selected_video_quality = self._video_quality.currentData()
+
+                return max(
+                    (
+                        format.filesize or 0
+                        for format in self.info.formats
+                        if not selected_video_quality or format.video_quality == selected_video_quality
+                    ),
+                    default=None,
+                )
+            case MediaType.AUDIO:
+                selected_audio_bitrate = self._audio_bitrate.currentData()
+                audio_formats = self._extract_audio_formats(self.info.formats)
+
+                if selected_audio_bitrate:
+                    return max(
+                        (format.filesize or 0 for format in audio_formats if format.audio_bitrate == selected_audio_bitrate),
+                        default=estimate_file_size(self.info.duration, selected_audio_bitrate),
+                    )
+
+                return estimate_file_size(self.info.duration, DEFAULT_AUDIO_BITRATES[-2])
+
+        return None
