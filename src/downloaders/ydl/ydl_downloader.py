@@ -87,11 +87,11 @@ class YdlDownloader(QThread):
                         "preferredquality": str(self.options.audio.bitrate),
                     },
                     {
-                        "key": "EmbedThumbnail",
-                    },
-                    {
                         "key": "FFmpegMetadata",
                         "add_metadata": True,
+                    },
+                    {
+                        "key": "EmbedThumbnail",
                     },
                 ]
 

@@ -1,6 +1,6 @@
 from .collection_utils import chunk, deep_find, deep_find_all, deep_get, one
 from .env_utils import getenv, getenv_bool, getenv_float, getenv_int
-from .file_utils import estimate_file_size
+from .file_utils import estimate_file_size, estimate_video_size
 from .humanize import humanize_byte_rate, humanize_bytes
 from .qt_utils import get_stylesheet
 from .system_utils import get_ffmpeg_location, get_node_location, get_platform_info, get_src_path
@@ -29,6 +29,7 @@ __all__ = [
     "deep_find_all",
     "deep_get",
     "estimate_file_size",
+    "estimate_video_size",
     "extract_file_extension_from_url",
     "extract_query_params",
     "get_ffmpeg_location",

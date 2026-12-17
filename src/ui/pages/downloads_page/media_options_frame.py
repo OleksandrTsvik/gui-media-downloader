@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QComboBox, QFileDialog, QFrame, QLabel, QPushButto
 from models import MediaAudioOptions, MediaFormat, MediaInfo, MediaOptions, MediaType, MediaVideoOptions
 from ui import QIcons
 from ui.widgets import FlowLayout, Segmented, SegmentedOption
-from utils import estimate_file_size, humanize_bytes, one
+from utils import estimate_file_size, estimate_video_size, humanize_bytes, one
 
 
 QUALITY_BADGES = (
@@ -17,7 +17,15 @@ QUALITY_BADGES = (
     (720, "HD"),
 )
 
+FALLBACK_VIDEO_QUALITIES = [144, 240, 360, 480, 720, 1080, 1440, 2160, 4320]
+DEFAULT_VIDEO_EXTENSIONS = ["avi", "flv", "mkv", "mov", "mp4", "webm"]
+PINNED_VIDEO_EXTENSIONS = [("MP4", "mp4")]
+FALLBACK_VIDEO_QUALITY = 720
+
 DEFAULT_AUDIO_BITRATES = [32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]
+DEFAULT_AUDIO_EXTENSIONS = ["aac", "alac", "flac", "m4a", "mp3", "opus", "vorbis", "wav"]
+PINNED_AUDIO_EXTENSIONS = [("Auto", "best"), ("MP3", "mp3")]
+FALLBACK_AUDIO_BITRATE = 256
 
 
 class MediaOptionsFrame(QFrame):
@@ -246,12 +254,24 @@ class MediaOptionsFrame(QFrame):
         self._media_type_selector.set_current_value(media_type)
         self._update_visibility_for_media_type(media_type)
 
-        self._update_video_qualities(video_formats)
-        self._update_extensions(self._video_extension, self._video_extension_container, video_formats, preferred="mp4")
+        self._update_video_qualities(video_formats, FALLBACK_VIDEO_QUALITIES)
+        self._update_extensions(
+            self._video_extension,
+            self._video_extension_container,
+            video_formats,
+            DEFAULT_VIDEO_EXTENSIONS,
+            PINNED_VIDEO_EXTENSIONS,
+        )
         self._update_video_codecs(video_formats)
 
-        self._update_audio_bitrates(audio_formats)
-        self._update_extensions(self._audio_extension, self._audio_extension_container, audio_formats, preferred="mp3")
+        self._update_audio_bitrates(audio_formats, DEFAULT_AUDIO_BITRATES)
+        self._update_extensions(
+            self._audio_extension,
+            self._audio_extension_container,
+            audio_formats,
+            DEFAULT_AUDIO_EXTENSIONS,
+            PINNED_AUDIO_EXTENSIONS,
+        )
         self._update_audio_codecs(audio_formats)
 
         self._update_filesize()
@@ -264,10 +284,11 @@ class MediaOptionsFrame(QFrame):
     def _extract_audio_formats(self, formats: list[MediaFormat]) -> list[MediaFormat]:
         return [format for format in formats if format.is_audio()]
 
-    def _update_video_qualities(self, formats: list[MediaFormat]) -> None:
+    def _update_video_qualities(self, formats: list[MediaFormat], fallback_qualities: list[int] | None = None) -> None:
         self._video_quality.clear()
 
-        qualities = sorted({format.video_quality for format in formats if format.video_quality}, reverse=True)
+        available_qualities = {format.video_quality for format in formats if format.video_quality}
+        qualities = sorted(available_qualities or fallback_qualities or (), reverse=True)
 
         if not qualities:
             self._video_quality_container.hide()
@@ -279,11 +300,11 @@ class MediaOptionsFrame(QFrame):
 
             self._video_quality.addItem(label, quality)
 
-    def _update_audio_bitrates(self, formats: list[MediaFormat]) -> None:
+    def _update_audio_bitrates(self, formats: list[MediaFormat], extra_bitrates: list[int] | None = None) -> None:
         self._audio_bitrate.clear()
 
         available_bitrates = {format.audio_bitrate for format in formats if format.audio_bitrate}
-        bitrates = sorted(available_bitrates.union(DEFAULT_AUDIO_BITRATES), reverse=True)
+        bitrates = sorted(available_bitrates.union(extra_bitrates or ()), reverse=True)
 
         if not bitrates:
             self._audio_bitrate_container.hide()
@@ -300,19 +321,23 @@ class MediaOptionsFrame(QFrame):
         combo_box: QComboBox,
         container: QWidget,
         formats: list[MediaFormat],
-        preferred: str | None = None,
+        extra_extensions: list[str] | None = None,
+        pinned_items: list[tuple[str, str]] | None = None,
     ) -> None:
         combo_box.clear()
 
+        pinned_items = pinned_items or []
+        pinned_extensions = {user_data for _, user_data in pinned_items}
+
         available_extensions = {format.extension for format in formats if format.extension}
-        extensions = sorted(available_extensions - {preferred}, reverse=True)
+        extensions = sorted(available_extensions.union(extra_extensions or ()) - pinned_extensions)
 
-        if preferred:
-            extensions.insert(0, preferred)
-
-        if not extensions:
+        if not extensions and not pinned_items:
             container.hide()
             return
+
+        for text, user_data in pinned_items:
+            combo_box.addItem(text, user_data)
 
         for extension in extensions:
             combo_box.addItem(extension.upper(), extension)
@@ -359,24 +384,23 @@ class MediaOptionsFrame(QFrame):
             case MediaType.VIDEO:
                 selected_video_quality = self._video_quality.currentData()
 
-                return max(
-                    (
+                if selected_video_quality:
+                    return max(
                         format.filesize or 0
                         for format in self.info.formats
                         if not selected_video_quality or format.video_quality == selected_video_quality
-                    ),
-                    default=None,
-                )
+                    ) or estimate_video_size(self.info.duration, selected_video_quality)
+
+                return estimate_video_size(self.info.duration, FALLBACK_VIDEO_QUALITY)
             case MediaType.AUDIO:
                 selected_audio_bitrate = self._audio_bitrate.currentData()
                 audio_formats = self._extract_audio_formats(self.info.formats)
 
                 if selected_audio_bitrate:
                     return max(
-                        (format.filesize or 0 for format in audio_formats if format.audio_bitrate == selected_audio_bitrate),
-                        default=estimate_file_size(self.info.duration, selected_audio_bitrate),
-                    )
+                        format.filesize or 0 for format in audio_formats if format.audio_bitrate == selected_audio_bitrate
+                    ) or estimate_file_size(self.info.duration, selected_audio_bitrate)
 
-                return estimate_file_size(self.info.duration, DEFAULT_AUDIO_BITRATES[-2])
+                return estimate_file_size(self.info.duration, FALLBACK_AUDIO_BITRATE)
 
         return None
