@@ -36,6 +36,7 @@ class QIcons:
     FOLDER = load_icon("folder.svg")
     DOWNWARD = load_icon("downward.svg")
     FOLDER_OPEN = load_icon("folder-open.svg")
+    SQUARE = load_icon("square.svg")
 
     LOADER = load_icon("loader.svg")
 

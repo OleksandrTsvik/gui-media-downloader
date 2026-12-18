@@ -20,39 +20,9 @@ winget install -e --id mikf.gallery-dl    # PowerShell
 python src/main.py
 ```
 
-## 💻 Requirements before pushing changes
+## 🛠️ Development
 
-1. Update `requirements.txt`:
-
-```bash
-pip install pipreqs
-pipreqs --mapping-file package-mapping.txt --ignore .venv --force .
-```
-
-2. Manually review the generated `requirements.txt`:
-   - Verify that all required packages are listed and package names are correct.
-   - Add any missing dependencies that `pipreqs` cannot detect automatically, such as build tools (e.g. PyInstaller).
-   - Check that the listed versions are compatible with the project.
-   - Remove any unused dependencies.
-
-## 📦 pyinstaller
-
-```bash
-pip install -U pyinstaller
-
-pyinstaller --clean --noconfirm main.spec
-
-pyinstaller \
-    --clean \
-    --noconsole \
-    --onefile \
-    --name "MediaDownloader" \
-    --icon "src/ui/resources/icons/app.ico" \
-    --add-data "src/ui/resources;src/ui/resources" \
-    --collect-all yt_dlp \
-    --collect-all yt_dlp_ejs \
-    src/main.py
-```
+For development setup, dependency management, and build instructions, see [setup.md](setup.md).
 
 ##
 

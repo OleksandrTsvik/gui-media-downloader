@@ -388,7 +388,7 @@ class MediaOptionsFrame(QFrame):
                     return max(
                         format.filesize or 0
                         for format in self.info.formats
-                        if not selected_video_quality or format.video_quality == selected_video_quality
+                        if format.video_quality == selected_video_quality
                     ) or estimate_video_size(self.info.duration, selected_video_quality)
 
                 return estimate_video_size(self.info.duration, FALLBACK_VIDEO_QUALITY)

@@ -65,6 +65,23 @@ QPushButton[cssClass~="button--icon"] {
 	height: 42px;
 }
 
+QPushButton[cssClass~="button--danger"] {
+  background-color: #E5485D;
+}
+
+QPushButton[cssClass~="button--danger"]:hover {
+  background-color: #F05B6E;
+}
+
+QPushButton[cssClass~="button--danger"]:pressed {
+  background-color: #C9364B;
+}
+
+QPushButton[cssClass~="button--danger"]:disabled {
+  background-color: #493039;
+  color: #A49AAF;
+}
+
 /* ===== Segmented ===== */
 #segmented {
   border: 1px solid #332A42;

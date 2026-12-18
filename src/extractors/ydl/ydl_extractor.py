@@ -14,12 +14,12 @@ class YdlExtractor(QThread):
     errorOccurred = Signal(str)
     cancelled = Signal()
 
-    cancel_event = threading.Event()
-
     def __init__(self, url: str):
         super().__init__()
 
         self.url = url
+
+        self.cancel_event = threading.Event()
 
     def run(self) -> None:
         try:

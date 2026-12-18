@@ -16,12 +16,12 @@ class YdlDownloader(QThread):
     errorOccurred = Signal(str)
     cancelled = Signal()
 
-    cancel_event = threading.Event()
-
     def __init__(self, options: MediaOptions):
         super().__init__()
 
         self.options = options
+
+        self.cancel_event = threading.Event()
 
     def run(self) -> None:
         try:

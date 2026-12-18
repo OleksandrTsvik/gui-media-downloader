@@ -55,6 +55,65 @@ python --version
 
 > Replace 3.13 with the desired Python version. Make sure the corresponding Python version is installed before creating the virtual environment.
 
+## 📦 Python dependencies
+
+### Updating requirements.txt with pipreqs
+
+Use `pipreqs` to automatically generate `requirements.txt` based on imports found in the project source code.
+
+1. Install `pipreqs`:
+
+```bash
+pip install pipreqs
+```
+
+2. Generate or update `requirements.txt`:
+
+```bash
+pipreqs --mapping-file package-mapping.txt --ignore .venv --force .
+```
+
+3. Review the generated `requirements.txt` manually:
+   - Verify that all required packages are listed and package names are correct.
+   - Add dependencies that `pipreqs` cannot detect automatically, such as build tools (e.g. PyInstaller).
+   - Check that the listed versions are compatible with the project.
+   - Remove any unused dependencies.
+
+## 🏗️ Building with PyInstaller
+
+Install or update PyInstaller:
+
+```bash
+pip install -U pyinstaller
+```
+
+### Using the spec file
+
+The recommended way to build the application is to use the project's `main.spec` file:
+
+```bash
+pyinstaller --clean --noconfirm main.spec
+```
+
+### Building without the spec file
+
+Alternatively, you can build the application directly from the entry point:
+
+```bash
+pyinstaller \
+    --clean \
+    --noconsole \
+    --onefile \
+    --name "MediaDownloader" \
+    --icon "src/ui/resources/icons/app.ico" \
+    --add-data "src/ui/resources;src/ui/resources" \
+    --collect-all yt_dlp \
+    --collect-all yt_dlp_ejs \
+    src/main.py
+```
+
+The generated executable will be available in the `dist` directory.
+
 ## 🧩 VS Code
 
 ### Select Interpreter

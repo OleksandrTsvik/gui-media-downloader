@@ -50,18 +50,21 @@ class DownloadsPage(BasePage):
 
     def _create_download_layout(self) -> QHBoxLayout:
         layout = QHBoxLayout()
-        layout.setAlignment(Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignRight)
         layout.setSpacing(8)
 
         self.progress_bar = DownloadProgressBar()
         self.download_button = self._create_download_button()
         self.open_output_dir_button = self._create_open_output_dir_button()
+        self.cancel_button = self._create_cancel_button()
+
+        button_alignment = Qt.AlignmentFlag.AlignTop | Qt.AlignmentFlag.AlignRight
 
         layout.addWidget(self.progress_bar, stretch=1)
         layout.addStretch()
         layout.addSpacing(8)
-        layout.addWidget(self.open_output_dir_button, stretch=0)
-        layout.addWidget(self.download_button, stretch=0)
+        layout.addWidget(self.open_output_dir_button, stretch=0, alignment=button_alignment)
+        layout.addWidget(self.download_button, stretch=0, alignment=button_alignment)
+        layout.addWidget(self.cancel_button, stretch=0, alignment=button_alignment)
 
         return layout
 
@@ -81,10 +84,19 @@ class DownloadsPage(BasePage):
 
         return button
 
+    def _create_cancel_button(self) -> Button:
+        button = Button()
+        button.setCssClass("button--solid", "button--icon", "button--danger")
+        button.setIcon(QIcons.SQUARE)
+        button.hide()
+
+        return button
+
     def _init_events(self) -> None:
         self.search_input.searchRequested.connect(self.on_search)
         self.download_button.clicked.connect(self.on_download_button_clicked)
         self.open_output_dir_button.clicked.connect(self.on_open_output_dir_button_clicked)
+        self.cancel_button.clicked.connect(self.on_cancel_button_clicked)
 
     def on_search(self, url: str) -> None:
         if not is_url(url):
@@ -98,6 +110,7 @@ class DownloadsPage(BasePage):
         self.progress_bar.hide()
         self.download_button.hide()
         self.open_output_dir_button.hide()
+        self.cancel_button.hide()
 
         self.extractor = YdlExtractor(url)
 
@@ -118,8 +131,9 @@ class DownloadsPage(BasePage):
 
     def on_download_button_clicked(self) -> None:
         self.search_input.setDisabled(True)
-        self.download_button.set_loading(True)
+        self.download_button.hide()
         self.open_output_dir_button.hide()
+        self.cancel_button.show()
 
         self.downloader = YdlDownloader(self.media_options.get_selected_options())
 
@@ -149,7 +163,6 @@ class DownloadsPage(BasePage):
         self.progress_bar.title.setText(status)
 
     def on_download_finished(self, folder: str) -> None:
-        self.progress_bar.hide()
         self.open_output_dir_button.show()
 
         ToastNotification.success("Done", f"Saved to folder:\n{folder}")
@@ -158,6 +171,8 @@ class DownloadsPage(BasePage):
         ToastNotification.error("Error", message)
 
     def on_cancelled(self) -> None:
+        self.open_output_dir_button.hide()
+
         ToastNotification.warning("Cancelled", "The operation was cancelled")
 
     def on_finished(self) -> None:
@@ -165,7 +180,9 @@ class DownloadsPage(BasePage):
         self.downloader = None
 
         self.search_input.set_loading(False)
-        self.download_button.set_loading(False)
+        self.progress_bar.hide()
+        self.cancel_button.hide()
+        self.download_button.show()
 
     def on_open_output_dir_button_clicked(self) -> None:
         output_path = Path(self.media_options.get_output_dir())
@@ -175,3 +192,7 @@ class DownloadsPage(BasePage):
 
         if output_path.is_dir():
             QDesktopServices.openUrl(QUrl.fromLocalFile(str(output_path)))
+
+    def on_cancel_button_clicked(self) -> None:
+        if self.downloader:
+            self.downloader.cancel()
