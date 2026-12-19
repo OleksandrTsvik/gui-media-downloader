@@ -4,10 +4,11 @@ from models import MediaFormat, MediaInfo, MediaPlaylistEntry
 from utils import estimate_file_size, parse_int
 
 
-class YdlMediaInfoParser:
+class YdlInfoParser:
     @classmethod
     def parse(cls, info: dict) -> MediaInfo:
         return MediaInfo(
+            original_info=info,
             url=cls._parse_url(info),
             title=cls._parse_title(info),
             channel=cls._parse_channel(info),
@@ -20,20 +21,20 @@ class YdlMediaInfoParser:
             playlist=cls._parse_playlist(info),
         )
 
-    @classmethod
-    def _parse_url(cls, info: dict) -> str:
+    @staticmethod
+    def _parse_url(info: dict) -> str:
         return info.get("original_url") or info.get("webpage_url") or info.get("url")
 
-    @classmethod
-    def _parse_title(cls, info: dict) -> str | None:
+    @staticmethod
+    def _parse_title(info: dict) -> str | None:
         return info.get("title") or info.get("fulltitle")
 
-    @classmethod
-    def _parse_channel(cls, info: dict) -> str | None:
+    @staticmethod
+    def _parse_channel(info: dict) -> str | None:
         return info.get("channel") or info.get("uploader")
 
-    @classmethod
-    def _parse_thumbnail(cls, info: dict) -> str | None:
+    @staticmethod
+    def _parse_thumbnail(info: dict) -> str | None:
         if thumbnail := info.get("thumbnail"):
             return thumbnail
 
@@ -54,20 +55,20 @@ class YdlMediaInfoParser:
 
         return None
 
-    @classmethod
-    def _parse_duration(cls, info: dict) -> int | None:
+    @staticmethod
+    def _parse_duration(info: dict) -> int | None:
         return info.get("duration")
 
-    @classmethod
-    def _parse_view_count(cls, info: dict) -> int | None:
+    @staticmethod
+    def _parse_view_count(info: dict) -> int | None:
         return info.get("view_count")
 
-    @classmethod
-    def _parse_like_count(cls, info: dict) -> int | None:
+    @staticmethod
+    def _parse_like_count(info: dict) -> int | None:
         return info.get("like_count")
 
-    @classmethod
-    def _parse_upload_date(cls, info: dict) -> str | None:
+    @staticmethod
+    def _parse_upload_date(info: dict) -> str | None:
         if upload_date := info.get("upload_date"):
             return datetime.strptime(upload_date, "%Y%m%d").strftime("%d.%m.%Y")
 
@@ -76,12 +77,12 @@ class YdlMediaInfoParser:
     @classmethod
     def _parse_formats(cls, info: dict) -> list[MediaFormat]:
         if formats := info.get("formats"):
-            return [cls._parse_media_format(info, format) for format in formats]
+            return [cls.parse_format(info, format) for format in formats]
 
         return []
 
     @classmethod
-    def _parse_media_format(cls, info: dict, format: dict) -> MediaFormat:
+    def parse_format(cls, info: dict, format: dict) -> MediaFormat:
         return MediaFormat(
             video_quality=cls._parse_video_quality(format),
             video_codec=cls._parse_video_codec(format),
@@ -92,8 +93,8 @@ class YdlMediaInfoParser:
             filesize=cls._parse_filesize(info, format),
         )
 
-    @classmethod
-    def _parse_video_quality(cls, format: dict) -> int | None:
+    @staticmethod
+    def _parse_video_quality(format: dict) -> int | None:
         height = parse_int(format.get("height"))
         width = parse_int(format.get("width"))
 
@@ -116,8 +117,8 @@ class YdlMediaInfoParser:
     def _parse_audio_codec(cls, format: dict) -> str | None:
         return cls._empty_to_none(format.get("acodec"))
 
-    @classmethod
-    def _parse_filesize(cls, info: dict, format: dict) -> int | None:
+    @staticmethod
+    def _parse_filesize(info: dict, format: dict) -> int | None:
         if filesize := parse_int(format.get("filesize") or format.get("filesize_approx"), None):
             return filesize
 
@@ -147,8 +148,8 @@ class YdlMediaInfoParser:
             view_count=cls._parse_view_count(entry),
         )
 
-    @classmethod
-    def _empty_to_none(cls, value: str | None) -> str | None:
+    @staticmethod
+    def _empty_to_none(value: str | None) -> str | None:
         if value is None or value.strip().lower() in ("", "none"):
             return None
 

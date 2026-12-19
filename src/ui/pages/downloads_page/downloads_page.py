@@ -4,9 +4,8 @@ from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QHBoxLayout, QVBoxLayout
 
-from downloaders import YdlDownloader
-from extractors import YdlExtractor
 from models import MediaInfo
+from providers import YdlDownloader, YdlExtractor
 from ui import QIcons
 from ui.widgets import Button, ToastNotification
 from utils import is_url

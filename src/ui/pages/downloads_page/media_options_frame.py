@@ -4,9 +4,10 @@ from PySide6.QtCore import Signal
 from PySide6.QtWidgets import QComboBox, QFileDialog, QFrame, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from models import MediaAudioOptions, MediaFormat, MediaInfo, MediaOptions, MediaType, MediaVideoOptions
+from providers import YdlUtils
 from ui import QIcons
 from ui.widgets import FlowLayout, Segmented, SegmentedOption
-from utils import estimate_file_size, estimate_video_size, humanize_bytes, one
+from utils import humanize_bytes, one
 
 
 QUALITY_BADGES = (
@@ -236,8 +237,8 @@ class MediaOptionsFrame(QFrame):
     def set_info(self, info: MediaInfo) -> None:
         self.info = info
 
-        video_formats = self._extract_video_formats(info.formats)
-        audio_formats = self._extract_audio_formats(info.formats)
+        video_formats = self.info.get_video_formats()
+        audio_formats = self.info.get_audio_formats()
 
         has_video = bool(video_formats)
         has_audio = bool(audio_formats)
@@ -277,12 +278,6 @@ class MediaOptionsFrame(QFrame):
         self._update_filesize()
 
         self.show()
-
-    def _extract_video_formats(self, formats: list[MediaFormat]) -> list[MediaFormat]:
-        return [format for format in formats if format.is_video()]
-
-    def _extract_audio_formats(self, formats: list[MediaFormat]) -> list[MediaFormat]:
-        return [format for format in formats if format.is_audio()]
 
     def _update_video_qualities(self, formats: list[MediaFormat], fallback_qualities: list[int] | None = None) -> None:
         self._video_quality.clear()
@@ -368,7 +363,7 @@ class MediaOptionsFrame(QFrame):
             combo_box.addItem(codec.upper(), codec)
 
     def _update_filesize(self) -> None:
-        filesize = self._get_selected_filesize()
+        filesize = YdlUtils.estimate_filesize(self.info.original_info, self.get_selected_options())
         filesize_text = humanize_bytes(filesize)
 
         if filesize and filesize_text:
@@ -376,31 +371,3 @@ class MediaOptionsFrame(QFrame):
             self._filesize_container.show()
         else:
             self._filesize_container.hide()
-
-    def _get_selected_filesize(self) -> int | None:
-        media_type = self._media_type_selector.current_value()
-
-        match media_type:
-            case MediaType.VIDEO:
-                selected_video_quality = self._video_quality.currentData()
-
-                if selected_video_quality:
-                    return max(
-                        format.filesize or 0
-                        for format in self.info.formats
-                        if format.video_quality == selected_video_quality
-                    ) or estimate_video_size(self.info.duration, selected_video_quality)
-
-                return estimate_video_size(self.info.duration, FALLBACK_VIDEO_QUALITY)
-            case MediaType.AUDIO:
-                selected_audio_bitrate = self._audio_bitrate.currentData()
-                audio_formats = self._extract_audio_formats(self.info.formats)
-
-                if selected_audio_bitrate:
-                    return max(
-                        format.filesize or 0 for format in audio_formats if format.audio_bitrate == selected_audio_bitrate
-                    ) or estimate_file_size(self.info.duration, selected_audio_bitrate)
-
-                return estimate_file_size(self.info.duration, FALLBACK_AUDIO_BITRATE)
-
-        return None

@@ -30,6 +30,8 @@ class MediaPlaylistEntry:
 
 @dataclass(frozen=True)
 class MediaInfo:
+    original_info: dict | None
+
     url: str
     title: str | None
     channel: str | None
@@ -40,3 +42,9 @@ class MediaInfo:
     upload_date: str | None
     formats: list[MediaFormat]
     playlist: list[MediaPlaylistEntry] | None
+
+    def get_video_formats(self) -> list[MediaFormat]:
+        return [format for format in self.formats if format.is_video()]
+
+    def get_audio_formats(self) -> list[MediaFormat]:
+        return [format for format in self.formats if format.is_audio()]

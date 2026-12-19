@@ -6,7 +6,7 @@ from yt_dlp.utils import DownloadCancelled
 
 from config import YDL_DEFAULT_OPTS
 
-from .ydl_media_info_parser import YdlMediaInfoParser
+from .ydl_info_parser import YdlInfoParser
 
 
 class YdlExtractor(QThread):
@@ -45,7 +45,7 @@ class YdlExtractor(QThread):
             self.cancelled.emit()
             return
 
-        media_info = YdlMediaInfoParser.parse(info)
+        media_info = YdlInfoParser.parse(info)
 
         self.infoLoaded.emit(media_info)
 

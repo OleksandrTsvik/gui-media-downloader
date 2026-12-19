@@ -5,8 +5,9 @@ import yt_dlp
 from PySide6.QtCore import QThread, Signal
 from yt_dlp.utils import DownloadCancelled
 
-from config import YDL_DEFAULT_OPTS
-from models import MediaOptions, MediaType
+from models import MediaOptions
+
+from .ydl_opts_builder import YdlOptsBuilder
 
 
 class YdlDownloader(QThread):
@@ -51,54 +52,11 @@ class YdlDownloader(QThread):
     def _build_ydl_opts(self) -> dict:
         os.makedirs(self.options.output_dir, exist_ok=True)
 
-        ydl_opts = {
-            **YDL_DEFAULT_OPTS,
-            "progress_hooks": [self._progress_hook],
-        }
+        ydl_opts = YdlOptsBuilder.build(self.options)
 
-        match self.options.media_type:
-            case MediaType.VIDEO:
-                ydl_opts["outtmpl"] = self._create_ydl_outtmpl("%(title)s.%(ext)s")
-
-                height_filter = f"[height<={self.options.video.quality}]" if self.options.video.quality else ""
-                vcodec_filter = f"[vcodec^={self.options.video.codec}]" if self.options.video.codec else ""
-                acodec_filter = f"[acodec^={self.options.audio.codec}]" if self.options.audio.codec else ""
-
-                ydl_opts["format"] = (
-                    f"bv{height_filter}{vcodec_filter}+(ba{acodec_filter}[format_note*=original]/ba{acodec_filter})"
-                    f"/bv*{height_filter}{vcodec_filter}"
-                    "/best"
-                )
-
-                ydl_opts["merge_output_format"] = self.options.video.extension
-            case MediaType.AUDIO:
-                ydl_opts["outtmpl"] = self._create_ydl_outtmpl("%(track,title)s - %(artist,uploader)s.%(ext)s")
-
-                acodec_filter = f"[acodec^={self.options.audio.codec}]" if self.options.audio.codec else ""
-
-                ydl_opts["format"] = f"ba{acodec_filter}/b"
-
-                ydl_opts["writethumbnail"] = True
-
-                ydl_opts["postprocessors"] = [
-                    {
-                        "key": "FFmpegExtractAudio",
-                        "preferredcodec": self.options.audio.extension,
-                        "preferredquality": str(self.options.audio.bitrate),
-                    },
-                    {
-                        "key": "FFmpegMetadata",
-                        "add_metadata": True,
-                    },
-                    {
-                        "key": "EmbedThumbnail",
-                    },
-                ]
+        ydl_opts["progress_hooks"] = [self._progress_hook]
 
         return ydl_opts
-
-    def _create_ydl_outtmpl(self, outtmpl: str) -> str:
-        return os.path.join(self.options.output_dir, outtmpl)
 
     def _progress_hook(self, data: dict) -> None:
         if self.is_cancelled():
