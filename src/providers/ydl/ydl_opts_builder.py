@@ -27,9 +27,19 @@ class YdlOptsBuilder:
 
         height = cls._filter("height", "<=", options.video.quality)
         vcodec = cls._filter("vcodec", "^=", options.video.codec)
-        acodec = cls._filter("acodec", "^=", options.audio.codec)
 
-        ydl_opts["format"] = f"bv{height}{vcodec}+(ba{acodec}[format_note*=original]/ba{acodec})/bv*{height}{vcodec}/best"
+        acodec = cls._filter("acodec", "^=", options.audio.codec)
+        anote = "[format_note*=original]"
+
+        ydl_opts["format"] = (
+            f"(bv{height}{vcodec}/bv{height}/bv{vcodec}/bv)+(ba{anote}{acodec}/ba{anote}/ba{acodec}/ba)"
+            f"/bv*{height}{vcodec}"
+            f"/bv*{height}"
+            f"/bv*{vcodec}"
+            "/bv*+ba"
+            "/bv+ba"
+            "/b"
+        )
 
         ydl_opts["merge_output_format"] = options.video.extension
 

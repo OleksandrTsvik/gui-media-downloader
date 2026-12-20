@@ -32,16 +32,14 @@ FALLBACK_AUDIO_BITRATE = 256
 class MediaOptionsFrame(QFrame):
     optionsChanged = Signal(object)
 
-    def __init__(self, parent=None):
+    def __init__(self, info: MediaInfo, parent=None):
         super().__init__(parent)
 
-        self._init_state()
         self._init_widget()
         self._init_ui()
         self._init_events()
 
-    def _init_state(self) -> None:
-        self.info = None
+        self.set_info(info)
 
     def _init_widget(self) -> None:
         self.setObjectName("media-options")
@@ -235,6 +233,10 @@ class MediaOptionsFrame(QFrame):
             self._emit_options_changed()
 
     def set_info(self, info: MediaInfo) -> None:
+        if not info:
+            self.hide()
+            return
+
         self.info = info
 
         video_formats = self.info.get_video_formats()
@@ -274,8 +276,6 @@ class MediaOptionsFrame(QFrame):
             PINNED_AUDIO_EXTENSIONS,
         )
         self._update_audio_codecs(audio_formats)
-
-        self._update_filesize()
 
         self.show()
 

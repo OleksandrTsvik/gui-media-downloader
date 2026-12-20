@@ -6,7 +6,10 @@ from utils import estimate_file_size, parse_int
 
 class YdlInfoParser:
     @classmethod
-    def parse(cls, info: dict) -> MediaInfo:
+    def parse(cls, info: dict) -> MediaInfo | None:
+        if not info:
+            return None
+
         return MediaInfo(
             original_info=info,
             url=cls._parse_url(info),

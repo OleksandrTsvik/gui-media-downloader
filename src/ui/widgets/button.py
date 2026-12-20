@@ -10,6 +10,7 @@ class Button(QPushButton):
         super().__init__(text, parent)
 
         self._init_state()
+        self._init_ui()
 
     @property
     def is_loading(self) -> bool:
@@ -24,6 +25,9 @@ class Button(QPushButton):
             position_condition=self._spinner_position_condition,
             position_strategy=self._spinner_position_strategy,
         )
+
+    def _init_ui(self) -> None:
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
 
     def setCssClass(self, *classes: str) -> None:
         self.setProperty("cssClass", " ".join(classes))

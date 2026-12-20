@@ -1,4 +1,5 @@
-from PySide6.QtWidgets import QScrollArea, QVBoxLayout, QWidget
+from PySide6.QtCore import Qt
+from PySide6.QtWidgets import QScrollArea, QSizePolicy, QVBoxLayout, QWidget
 
 
 class BasePage(QWidget):
@@ -20,13 +21,12 @@ class BasePage(QWidget):
         self.content = QWidget()
         self.content.setObjectName("base-page__content")
         self.content.setContentsMargins(0, 24, 24, 24)
+        self.content.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Maximum)
 
         self.content_layout = QVBoxLayout(self.content)
+        self.content_layout.setAlignment(Qt.AlignmentFlag.AlignTop)
         self.content_layout.setContentsMargins(0, 0, 0, 0)
         self.content_layout.setSpacing(16)
-        self.content_layout.setSizeConstraints(
-            QVBoxLayout.SizeConstraint.SetDefaultConstraint, QVBoxLayout.SizeConstraint.SetFixedSize
-        )
 
         self.scroll_area.setWidget(self.content)
         self.main_layout.addWidget(self.scroll_area)

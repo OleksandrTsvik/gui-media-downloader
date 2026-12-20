@@ -1,6 +1,6 @@
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 
 from models import MediaInfo
 from ui import QIcons
@@ -9,14 +9,17 @@ from utils import seconds_to_time
 
 
 class MediaInfoFrame(QFrame):
-    def __init__(self, parent=None):
+    def __init__(self, info: MediaInfo, parent=None):
         super().__init__(parent)
 
         self._init_widget()
         self._init_ui()
 
+        self.set_info(info)
+
     def _init_widget(self) -> None:
         self.setObjectName("media-info")
+        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
         self.hide()
 
     def _init_ui(self) -> None:

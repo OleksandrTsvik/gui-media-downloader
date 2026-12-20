@@ -79,6 +79,9 @@ class DownloadProgressBar(QWidget):
         self._set_speed(speed)
         self._set_eta(eta)
 
+    def set_title(self, title: str) -> None:
+        self.title.setText(title)
+
     def _set_percent(self, percent: float | None) -> None:
         percent = max(0, min(100, parse_int(percent)))
 
