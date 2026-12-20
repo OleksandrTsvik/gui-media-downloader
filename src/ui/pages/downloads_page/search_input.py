@@ -21,17 +21,17 @@ class SearchInput(QWidget):
         self.setObjectName("searc-input")
 
     def _init_ui(self) -> None:
-        layout = QHBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(8)
+        main_layout = QHBoxLayout(self)
+        main_layout.setContentsMargins(0, 0, 0, 0)
+        main_layout.setSpacing(8)
 
         self.input = self._create_input()
         self.search_button = self._create_search_button()
         self.paste_button = self._create_paste_button()
 
-        layout.addWidget(self.input, stretch=1)
-        layout.addWidget(self.search_button)
-        layout.addWidget(self.paste_button)
+        main_layout.addWidget(self.input, stretch=1)
+        main_layout.addWidget(self.search_button)
+        main_layout.addWidget(self.paste_button)
 
     def _create_input(self) -> QLineEdit:
         input = QLineEdit()

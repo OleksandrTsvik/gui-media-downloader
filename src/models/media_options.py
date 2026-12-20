@@ -19,7 +19,6 @@ class MediaAudioOptions:
 
 @dataclass(frozen=True)
 class MediaOptions:
-    original_url: str
     media_type: MediaType
     output_dir: str
     video: MediaVideoOptions | None

@@ -5,7 +5,8 @@ from models import MediaInfo
 from providers import YdlExtractor
 from ui.widgets import ToastNotification
 
-from .media_content import MediaContent
+from .playlist_media_widget import PlaylistMediaWidget
+from .single_media_widget import SingleMediaWidget
 
 
 class MediaContainer(QWidget):
@@ -19,7 +20,7 @@ class MediaContainer(QWidget):
     def _init_ui(self) -> None:
         self.main_layout = QVBoxLayout(self)
         self.main_layout.setContentsMargins(0, 0, 0, 0)
-        self.main_layout.setSpacing(16)
+        self.main_layout.setSpacing(28)
 
     def try_extract_media(self, url: str) -> None:
         if self.contains(url):
@@ -36,9 +37,10 @@ class MediaContainer(QWidget):
         self.extractor.start()
 
     def contains(self, url: str) -> bool:
-        for media_content in self.findChildren(MediaContent):
-            if media_content.info.url == url:
-                return True
+        for widget_type in (SingleMediaWidget, PlaylistMediaWidget):
+            for media in self.findChildren(widget_type):
+                if media.info.url == url:
+                    return True
 
         return False
 
@@ -46,9 +48,12 @@ class MediaContainer(QWidget):
         if not info:
             return
 
-        media_content = MediaContent(info, parent=self)
+        if info.is_playlist():
+            widget = PlaylistMediaWidget(info, parent=self)
+        else:
+            widget = SingleMediaWidget(info, parent=self)
 
-        self.main_layout.insertWidget(0, media_content)
+        self.main_layout.insertWidget(0, widget)
 
     def on_error_occurred(self, message) -> None:
         ToastNotification.error("Error", message)

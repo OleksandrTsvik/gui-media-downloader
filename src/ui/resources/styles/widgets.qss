@@ -109,3 +109,39 @@ QPushButton[cssClass~="button--danger"]:disabled {
   background-color: #171320;
   color: #F4F0FA;
 }
+
+/* ===== QPushButton ===== */
+QCheckBox {
+  spacing: 10px;
+  color: #F4F0FA;
+  font-size: 13px;
+}
+
+QCheckBox::indicator {
+  border: 1px solid #332a42;
+  border-radius: 5px;
+  background-color: #211b2d;
+  width: 18px;
+  height: 18px;
+}
+
+QCheckBox::indicator:hover {
+	border-color: #8B5CF6;
+	background-color: #332A42;
+}
+
+QCheckBox::indicator:checked {
+  border-color: #8B5CF6;
+  background-color: #8B5CF6;
+  image: url(icons:check.svg);
+}
+
+QCheckBox::indicator:checked:hover {
+  border-color: #A78BFA;
+  background-color: #A78BFA;
+}
+
+QCheckBox::indicator:disabled {
+  border-color: #383846;
+  background-color: #292A35;
+}

@@ -1,49 +1,66 @@
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QFrame, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QCheckBox, QFrame, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 
-from models import MediaInfo
+from models import MediaEntry
 from ui import QIcons
 from ui.widgets import FlowLayout, Thumbnail
 from utils import seconds_to_time
 
 
-class MediaInfoFrame(QFrame):
-    def __init__(self, info: MediaInfo, parent=None):
+class MediaEntryFrame(QFrame):
+    entry: MediaEntry
+
+    def __init__(self, entry: MediaEntry, parent=None):
         super().__init__(parent)
 
-        self._init_widget()
-        self._init_ui()
+        self.entry = entry
 
-        self.set_info(info)
+        self._init_widget()
+        self._init_ui(is_playlist=entry and entry.is_playlist())
+        self._init_events()
+
+        self.set_info(entry)
 
     def _init_widget(self) -> None:
-        self.setObjectName("media-info")
+        self.setObjectName("media-entry")
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
         self.hide()
 
-    def _init_ui(self) -> None:
+    def _init_ui(self, is_playlist: bool) -> None:
         main_layout = QHBoxLayout(self)
         main_layout.setContentsMargins(14, 14, 14, 14)
         main_layout.setSpacing(20)
 
+        self._checkbox = self._create_checkbox(is_playlist, is_playlist)
         self._thumbnail = self._create_thumbnail()
         self._duration_label = self._create_duration_label()
         info_layout = self._create_info_layout()
 
+        main_layout.addWidget(self._checkbox)
         main_layout.addWidget(self._thumbnail)
         main_layout.addLayout(info_layout, stretch=1)
 
+    def _create_checkbox(self, visible: bool, checked: bool) -> QCheckBox:
+        checkbox = QCheckBox(self)
+        checkbox.setVisible(visible)
+        checkbox.setCursor(Qt.CursorShape.PointingHandCursor)
+        checkbox.setChecked(checked)
+
+        self.setProperty("selected", checked)
+
+        return checkbox
+
     def _create_thumbnail(self) -> Thumbnail:
         thumbnail = Thumbnail(placeholder="No preview")
-        thumbnail.setObjectName("media-info__thumbnail")
+        thumbnail.setObjectName("media-entry__thumbnail")
         thumbnail.setFixedSize(180, 102)
 
         return thumbnail
 
     def _create_duration_label(self) -> QLabel:
         duration_label = QLabel(self._thumbnail)
-        duration_label.setObjectName("media-info__duration")
+        duration_label.setObjectName("media-entry__duration")
         duration_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         duration_label.hide()
 
@@ -54,7 +71,7 @@ class MediaInfoFrame(QFrame):
         info_layout.setSpacing(8)
 
         self._title_label = QLabel()
-        self._title_label.setObjectName("media-info__title")
+        self._title_label.setObjectName("media-entry__title")
         self._title_label.setWordWrap(True)
 
         metadata_layout = self._create_metadata_layout()
@@ -93,7 +110,7 @@ class MediaInfoFrame(QFrame):
         logo = QLabel()
         logo.setPixmap(icon.pixmap(16, 16))
 
-        label.setObjectName("media-info__metadata")
+        label.setObjectName("media-entry__metadata")
 
         layout = QHBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
@@ -108,18 +125,37 @@ class MediaInfoFrame(QFrame):
 
         return widget
 
-    def set_info(self, info: MediaInfo) -> None:
-        if not info:
+    def _init_events(self) -> None:
+        self._checkbox.toggled.connect(self._on_checkbox_toggled)
+
+    def _on_checkbox_toggled(self, checked: bool) -> None:
+        self.setProperty("selected", checked)
+
+        self.style().unpolish(self)
+        self.style().polish(self)
+
+        self.update()
+
+    def get_url(self) -> str:
+        return self.entry.url
+
+    def is_selected(self) -> bool:
+        return self._checkbox.isChecked()
+
+    def set_info(self, entry: MediaEntry) -> None:
+        if not entry:
             self.hide()
             return
 
-        self._thumbnail.load(info.thumbnail)
-        self._set_duration(info.duration)
-        self._set_title(info.title)
-        self._set_channel(info.channel)
-        self._set_views(info.view_count)
-        self._set_likes(info.like_count)
-        self._set_date(info.upload_date)
+        self.entry = entry
+
+        self._thumbnail.load(entry.thumbnail)
+        self._set_duration(entry.duration)
+        self._set_title(entry.title)
+        self._set_channel(entry.channel)
+        self._set_views(entry.view_count)
+        self._set_likes(entry.like_count)
+        self._set_date(entry.upload_date)
 
         self.show()
 

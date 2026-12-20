@@ -1,3 +1,4 @@
+from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
 
@@ -19,19 +20,7 @@ class MediaFormat:
 
 
 @dataclass(frozen=True)
-class MediaPlaylistEntry:
-    url: str
-    title: str | None
-    channel: str | None
-    thumbnail: str | None
-    duration: int | None
-    view_count: int | None
-
-
-@dataclass(frozen=True)
-class MediaInfo:
-    original_info: dict | None
-
+class MediaEntry(ABC):
     url: str
     title: str | None
     channel: str | None
@@ -40,6 +29,25 @@ class MediaInfo:
     view_count: int | None
     like_count: int | None
     upload_date: str | None
+
+    @abstractmethod
+    def is_playlist(self) -> bool:
+        pass
+
+
+@dataclass(frozen=True)
+class MediaPlaylistEntry(MediaEntry):
+    def is_playlist(self) -> bool:
+        return True
+
+    def is_available(self) -> bool:
+        return bool(self.title and self.duration and self.channel)
+
+
+@dataclass(frozen=True)
+class MediaInfo(MediaEntry):
+    original_info: dict | None
+
     formats: list[MediaFormat]
     playlist: list[MediaPlaylistEntry] | None
 
@@ -48,3 +56,6 @@ class MediaInfo:
 
     def get_audio_formats(self) -> list[MediaFormat]:
         return [format for format in self.formats if format.is_audio()]
+
+    def is_playlist(self) -> bool:
+        return bool(self.playlist)

@@ -21,15 +21,19 @@ QUALITY_BADGES = (
 FALLBACK_VIDEO_QUALITIES = [144, 240, 360, 480, 720, 1080, 1440, 2160, 4320]
 DEFAULT_VIDEO_EXTENSIONS = ["avi", "flv", "mkv", "mov", "mp4", "webm"]
 PINNED_VIDEO_EXTENSIONS = [("MP4", "mp4")]
+FALLBACK_VIDEO_CODECS = ["av01", "vp9", "h265", "h264", "vp8", "h263", "theora"]
 FALLBACK_VIDEO_QUALITY = 720
 
 DEFAULT_AUDIO_BITRATES = [32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320]
 DEFAULT_AUDIO_EXTENSIONS = ["aac", "alac", "flac", "m4a", "mp3", "opus", "vorbis", "wav"]
 PINNED_AUDIO_EXTENSIONS = [("Auto", "best"), ("MP3", "mp3")]
+FALLBACK_AUDIO_CODECS = ["flac", "alac", "wav", "aiff", "opus", "vorbis", "aac", "mp4a", "mp3", "ac4", "eac3", "ac3", "dts"]
 FALLBACK_AUDIO_BITRATE = 256
 
 
 class MediaOptionsFrame(QFrame):
+    info: MediaInfo
+
     optionsChanged = Signal(object)
 
     def __init__(self, info: MediaInfo, parent=None):
@@ -197,7 +201,6 @@ class MediaOptionsFrame(QFrame):
         )
 
         return MediaOptions(
-            original_url=self.info.url,
             media_type=media_type,
             output_dir=output_dir,
             video=video_options,
@@ -242,17 +245,18 @@ class MediaOptionsFrame(QFrame):
         video_formats = self.info.get_video_formats()
         audio_formats = self.info.get_audio_formats()
 
+        is_playlist = self.info.is_playlist()
         has_video = bool(video_formats)
         has_audio = bool(audio_formats)
 
-        if not has_video and not has_audio:
+        if not is_playlist and not has_video and not has_audio:
             self.hide()
             return
 
-        if one([has_video, has_audio]):
+        if not is_playlist and one([has_video, has_audio]):
             self._media_type_selector_container.hide()
 
-        media_type = MediaType.VIDEO if has_video else MediaType.AUDIO
+        media_type = MediaType.VIDEO if has_video or is_playlist else MediaType.AUDIO
 
         self._media_type_selector.set_current_value(media_type)
         self._update_visibility_for_media_type(media_type)
@@ -340,12 +344,12 @@ class MediaOptionsFrame(QFrame):
     def _update_video_codecs(self, formats: list[MediaFormat]) -> None:
         codecs = {self._base_codec(format.video_codec) for format in formats if format.video_codec}
 
-        self._update_codecs(self._video_codec, self._video_codec_container, codecs)
+        self._update_codecs(self._video_codec, self._video_codec_container, codecs or FALLBACK_VIDEO_CODECS)
 
     def _update_audio_codecs(self, formats: list[MediaFormat]) -> None:
         codecs = {self._base_codec(format.audio_codec) for format in formats if format.audio_codec}
 
-        self._update_codecs(self._audio_codec, self._audio_codec_container, codecs)
+        self._update_codecs(self._audio_codec, self._audio_codec_container, codecs or FALLBACK_AUDIO_CODECS)
 
     def _base_codec(self, codec: str) -> str:
         return codec.split(".", 1)[0]
@@ -363,6 +367,10 @@ class MediaOptionsFrame(QFrame):
             combo_box.addItem(codec.upper(), codec)
 
     def _update_filesize(self) -> None:
+        if self.info.is_playlist():
+            self._filesize_container.hide()
+            return
+
         filesize = YdlUtils.estimate_filesize(self.info.original_info, self.get_selected_options())
         filesize_text = humanize_bytes(filesize)
 

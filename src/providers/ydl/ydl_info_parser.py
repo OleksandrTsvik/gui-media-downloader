@@ -136,7 +136,11 @@ class YdlInfoParser:
     @classmethod
     def _parse_playlist(cls, info: dict) -> list[MediaPlaylistEntry] | None:
         if entries := info.get("entries"):
-            return [cls._parse_media_playlist_entry(entry) for entry in entries]
+            return [
+                playlist_entry
+                for entry in entries
+                if (playlist_entry := cls._parse_media_playlist_entry(entry)) and playlist_entry.is_available()
+            ]
 
         return None
 
@@ -149,6 +153,8 @@ class YdlInfoParser:
             thumbnail=cls._parse_thumbnail(entry),
             duration=cls._parse_duration(entry),
             view_count=cls._parse_view_count(entry),
+            like_count=cls._parse_like_count(entry),
+            upload_date=cls._parse_upload_date(entry),
         )
 
     @staticmethod

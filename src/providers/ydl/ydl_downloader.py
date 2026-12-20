@@ -17,10 +17,11 @@ class YdlDownloader(QThread):
     errorOccurred = Signal(str)
     cancelled = Signal()
 
-    def __init__(self, options: MediaOptions):
+    def __init__(self, options: MediaOptions, url_list: list[str]):
         super().__init__()
 
         self.options = options
+        self.url_list = url_list
 
         self.cancel_event = threading.Event()
 
@@ -41,7 +42,7 @@ class YdlDownloader(QThread):
         self.statusChanged.emit("Downloading")
 
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            ydl.download([self.options.original_url])
+            ydl.download(self.url_list)
 
         if self.is_cancelled():
             self.cancelled.emit()

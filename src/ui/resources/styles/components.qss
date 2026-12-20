@@ -4,14 +4,14 @@
 	font-size: 13px;
 }
 
-/* ===== MediaInfo ===== */
-#media-info {
+/* ===== MediaEntry ===== */
+#media-entry {
   border: 1px solid #332A42;
   border-radius: 12px;
   background-color: #171320;
 }
 
-#media-info__thumbnail {
+#media-entry__thumbnail {
   border: none;
   border-radius: 8px;
   background-color: #211B2D;
@@ -19,20 +19,20 @@
   font-size: 11px;
 }
 
-#media-info__title {
+#media-entry__title {
   background: transparent;
   color: #F4F0FA;
   font-weight: 600;
   font-size: 14px;
 }
 
-#media-info__metadata {
+#media-entry__metadata {
   background: transparent;
   color: #A49AAF;
   font-size: 11px;
 }
 
-#media-info__duration {
+#media-entry__duration {
   border: none;
   border-radius: 5px;
   background-color: #ff0d0b14;
@@ -40,6 +40,11 @@
   color: #F4F0FA;
   font-weight: 600;
   font-size: 11px;
+}
+
+#media-entry[selected="true"] {
+  border-color: #426B5A;
+  background-color: #1D2B27;
 }
 
 /* ===== MediaOptions ===== */
