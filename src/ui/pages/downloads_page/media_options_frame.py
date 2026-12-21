@@ -1,6 +1,6 @@
 import os
 
-from PySide6.QtCore import Signal
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QComboBox, QFileDialog, QFrame, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from models import MediaAudioOptions, MediaFormat, MediaInfo, MediaOptions, MediaType, MediaVideoOptions
@@ -42,6 +42,7 @@ class MediaOptionsFrame(QFrame):
         self._init_widget()
         self._init_ui()
         self._init_events()
+        self._init_cursor_pointers()
 
         self.set_info(info)
 
@@ -154,6 +155,11 @@ class MediaOptionsFrame(QFrame):
         self._audio_codec.currentIndexChanged.connect(self._emit_options_changed)
 
         self._browse_button.clicked.connect(self._on_browse_button_clicked)
+
+    def _init_cursor_pointers(self) -> None:
+        for widget_type in (QPushButton, QComboBox):
+            for widget in self.findChildren(widget_type):
+                widget.setCursor(Qt.CursorShape.PointingHandCursor)
 
     def _on_media_type_changed(self) -> None:
         media_type = self._media_type_selector.current_value()

@@ -79,6 +79,7 @@ class Segmented[TValue](QFrame):
         button.setObjectName("segmented__button")
         button.setText(option.label)
         button.setCheckable(True)
+        button.setCursor(Qt.CursorShape.PointingHandCursor)
 
         if option.icon:
             button.setIcon(option.icon)

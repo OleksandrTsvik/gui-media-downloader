@@ -5,13 +5,14 @@ import yt_dlp
 from PySide6.QtCore import QThread, Signal
 from yt_dlp.utils import DownloadCancelled
 
-from models import MediaOptions
+from models import DownloadProgress, MediaOptions
+from utils import deep_get
 
 from .ydl_opts_builder import YdlOptsBuilder
 
 
 class YdlDownloader(QThread):
-    progressChanged = Signal(object, object, object, object, object)
+    progressChanged = Signal(object)
     statusChanged = Signal(str)
     downloadFinished = Signal(str)
     errorOccurred = Signal(str)
@@ -68,16 +69,33 @@ class YdlDownloader(QThread):
         match status:
             case "downloading":
                 total_bytes = data.get("total_bytes") or data.get("total_bytes_estimate") or 0
-                downloaded_bytes = data.get("downloaded_bytes", 0)
-
-                percent = downloaded_bytes / total_bytes * 100 if total_bytes else 0
-
+                downloaded_bytes = data.get("downloaded_bytes") or 0
                 speed = data.get("speed")
                 eta = data.get("eta")
 
-                self.progressChanged.emit(total_bytes, downloaded_bytes, percent, speed, eta)
+                original_url = deep_get(data, ["info_dict", "original_url"])
+
+                total_entries = len(self.url_list)
+                current_entry = self._get_current_entry(original_url)
+
+                self.progressChanged.emit(
+                    DownloadProgress(
+                        total_bytes,
+                        downloaded_bytes,
+                        speed,
+                        eta,
+                        total_entries,
+                        current_entry,
+                    )
+                )
             case "finished":
                 self.statusChanged.emit("Processing media")
+
+    def _get_current_entry(self, original_url: str | None) -> int | None:
+        if not original_url:
+            return None
+
+        return next((index + 1 for index, url in enumerate(self.url_list) if url == original_url), None)
 
     def cancel(self) -> None:
         self.cancel_event.set()

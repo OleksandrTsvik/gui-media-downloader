@@ -96,6 +96,12 @@
   font-size: 12px;
 }
 
+#download_progress_bar__entries {
+  color: #f4f0fa;
+  font-weight: 400;
+  font-size: 12px;
+}
+
 #download_progress_bar__percent {
   color: #C4B5FD;
   font-weight: 600;

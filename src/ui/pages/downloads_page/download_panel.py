@@ -1,6 +1,7 @@
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QHBoxLayout, QWidget
 
+from models import DownloadProgress
 from ui import QIcons
 from ui.widgets import Button
 
@@ -89,12 +90,5 @@ class DownloadPanel(QWidget):
     def set_status(self, status: str) -> None:
         self._progress_bar.set_title(status)
 
-    def set_progress(
-        self,
-        total_bytes: float,
-        downloaded_bytes: float,
-        percent: float,
-        speed: float,
-        eta: float,
-    ) -> None:
-        self._progress_bar.set_progress(total_bytes, downloaded_bytes, percent, speed, eta)
+    def set_progress(self, progress: DownloadProgress) -> None:
+        self._progress_bar.set_progress(progress)

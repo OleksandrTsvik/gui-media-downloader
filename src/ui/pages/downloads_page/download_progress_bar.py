@@ -1,6 +1,7 @@
 from PySide6.QtWidgets import QHBoxLayout, QLabel, QProgressBar, QVBoxLayout, QWidget
 
-from utils import humanize_byte_rate, humanize_bytes, parse_int, seconds_to_time
+from models import DownloadProgress
+from utils import humanize_byte_rate, humanize_bytes, seconds_to_time
 
 
 class DownloadProgressBar(QWidget):
@@ -21,12 +22,18 @@ class DownloadProgressBar(QWidget):
         self.title = QLabel("Downloading")
         self.title.setObjectName("download_progress_bar__title")
 
+        self._entries_label = QLabel()
+        self._entries_label.setObjectName("download_progress_bar__entries")
+
         self._percent_label = QLabel()
         self._percent_label.setObjectName("download_progress_bar__percent")
 
         header_layout = QHBoxLayout()
         header_layout.setContentsMargins(0, 0, 0, 0)
+        header_layout.setSpacing(16)
+
         header_layout.addWidget(self.title)
+        header_layout.addWidget(self._entries_label)
         header_layout.addStretch()
         header_layout.addWidget(self._percent_label)
 
@@ -39,54 +46,51 @@ class DownloadProgressBar(QWidget):
         self._downloaded_label = QLabel()
         self._downloaded_label.setObjectName("download_progress_bar__downloaded")
 
-        self._speed_label = QLabel()
-        self._speed_label.setObjectName("download_progress_bar__speed")
-
-        size_layout = QHBoxLayout()
-        size_layout.setContentsMargins(0, 0, 0, 0)
-        size_layout.addWidget(self._downloaded_label)
-        size_layout.addStretch()
-        size_layout.addWidget(self._speed_label)
-
         self._eta_label = QLabel()
         self._eta_label.setObjectName("download_progress_bar__eta")
 
-        eta_layout = QHBoxLayout()
-        eta_layout.setContentsMargins(0, 0, 0, 0)
-        eta_layout.addStretch()
-        eta_layout.addWidget(self._eta_label)
+        self._speed_label = QLabel()
+        self._speed_label.setObjectName("download_progress_bar__speed")
+
+        footer_layout = QHBoxLayout()
+        footer_layout.setContentsMargins(0, 0, 0, 0)
+        footer_layout.setSpacing(16)
+
+        footer_layout.addWidget(self._downloaded_label)
+        footer_layout.addWidget(self._eta_label)
+        footer_layout.addStretch()
+        footer_layout.addWidget(self._speed_label)
 
         layout.addLayout(header_layout)
         layout.addWidget(self._progress_bar)
-        layout.addLayout(size_layout)
-        layout.addLayout(eta_layout)
+        layout.addLayout(footer_layout)
 
         self.reset_progress()
 
     def reset_progress(self):
-        self.set_progress(total_bytes=0, downloaded_bytes=0, percent=0, speed=0, eta=0)
+        self.set_progress(DownloadProgress())
+        self._eta_label.hide()
 
-    def set_progress(
-        self,
-        total_bytes: float | None,
-        downloaded_bytes: float | None,
-        percent: float | None,
-        speed: float | None,
-        eta: float | None,
-    ) -> None:
-        self._set_percent(percent)
-        self._set_downloaded(total_bytes, downloaded_bytes)
-        self._set_speed(speed)
-        self._set_eta(eta)
+    def set_progress(self, progress: DownloadProgress) -> None:
+        self._set_percent(progress.percent)
+        self._set_entries(progress.current_entry, progress.total_entries)
+        self._set_downloaded(progress.total_bytes, progress.downloaded_bytes)
+        self._set_eta(progress.eta)
+        self._set_speed(progress.speed)
 
     def set_title(self, title: str) -> None:
         self.title.setText(title)
 
-    def _set_percent(self, percent: float | None) -> None:
-        percent = max(0, min(100, parse_int(percent)))
-
+    def _set_percent(self, percent: int) -> None:
         self._progress_bar.setValue(percent)
         self._percent_label.setText(f"{percent}%")
+
+    def _set_entries(self, current_entry: int | None, total_entries: int | None) -> None:
+        if current_entry and (not total_entries or total_entries > 1):
+            self._entries_label.setText(f"{current_entry} / {total_entries or 'Unknown'}")
+            self._entries_label.show()
+        else:
+            self._entries_label.hide()
 
     def _set_downloaded(self, total_bytes: float | None, downloaded_bytes: float | None) -> None:
         total_text = humanize_bytes(total_bytes, "Unknown")
@@ -113,5 +117,3 @@ class DownloadProgressBar(QWidget):
         if time:
             self._eta_label.setText(f"{time} remaining")
             self._eta_label.show()
-        else:
-            self._eta_label.hide()

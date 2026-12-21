@@ -4,7 +4,7 @@ from PySide6.QtCore import QUrl
 from PySide6.QtGui import QDesktopServices
 from PySide6.QtWidgets import QVBoxLayout, QWidget
 
-from models import MediaInfo
+from models import DownloadProgress, MediaInfo
 from providers import YdlDownloader
 from ui.widgets import ToastNotification
 
@@ -71,15 +71,8 @@ class PlaylistMediaWidget(QWidget):
     def get_url_list(self) -> list[str]:
         return [media_entry.get_url() for media_entry in self.media_entries if media_entry.is_selected()]
 
-    def on_progress_changed(
-        self,
-        total_bytes: float,
-        downloaded_bytes: float,
-        percent: float,
-        speed: float,
-        eta: float,
-    ) -> None:
-        self.download_panel.set_progress(total_bytes, downloaded_bytes, percent, speed, eta)
+    def on_progress_changed(self, progress: DownloadProgress) -> None:
+        self.download_panel.set_progress(progress)
 
     def on_status_сhanged(self, status: str) -> None:
         self.download_panel.set_status(status)
