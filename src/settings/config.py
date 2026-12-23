@@ -19,6 +19,7 @@ IS_DEVELOPMENT = ENVIRONMENT == "development"
 
 # yt_dlp
 YDL_DEFAULT_OPTS = {
+    "extract_flat": "in_playlist",
     "js_runtimes": {
         "deno": {"path": None},
         "node": {"path": NODE_LOCATION},

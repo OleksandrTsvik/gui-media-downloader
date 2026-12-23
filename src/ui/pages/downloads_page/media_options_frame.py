@@ -125,12 +125,12 @@ class MediaOptionsFrame(QFrame):
         return label
 
     def _create_option_container(self, widget: QWidget, title: str) -> QWidget:
-        label = QLabel(title)
-        label.setObjectName("media-options__option-title")
-
         layout = QVBoxLayout()
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(2)
+
+        label = QLabel(title)
+        label.setObjectName("media-options__option-title")
 
         layout.addWidget(label)
         layout.addWidget(widget)
@@ -235,10 +235,14 @@ class MediaOptionsFrame(QFrame):
         return self._audio_codec.currentData()
 
     def _on_browse_button_clicked(self) -> None:
-        folder = QFileDialog.getExistingDirectory(self, "Select download folder", self._browse_button.text())
+        directory = QFileDialog.getExistingDirectory(
+            self,
+            "Select download folder",
+            self._browse_button.text(),
+        )
 
-        if folder:
-            self._browse_button.setText(folder)
+        if directory:
+            self._browse_button.setText(directory)
             self._emit_options_changed()
 
     def set_info(self, info: MediaInfo) -> None:

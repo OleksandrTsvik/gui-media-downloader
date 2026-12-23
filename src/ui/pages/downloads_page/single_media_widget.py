@@ -64,10 +64,10 @@ class SingleMediaWidget(QWidget):
     def on_status_сhanged(self, status: str) -> None:
         self.download_panel.set_status(status)
 
-    def on_download_finished(self, folder: str) -> None:
+    def on_download_finished(self, directory: str) -> None:
         self.download_panel.set_finished()
 
-        ToastNotification.success("Done", f"Saved to folder:\n{folder}")
+        ToastNotification.success("Done", f"Saved to folder:\n{directory}")
 
     def on_error_occurred(self, message) -> None:
         self.download_panel.set_idle()

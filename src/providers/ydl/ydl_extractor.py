@@ -4,9 +4,8 @@ import yt_dlp
 from PySide6.QtCore import QThread, Signal
 from yt_dlp.utils import DownloadCancelled
 
-from config import YDL_DEFAULT_OPTS
-
 from .ydl_info_parser import YdlInfoParser
+from .ydl_opts_builder import YdlOptsBuilder
 
 
 class YdlExtractor(QThread):
@@ -33,10 +32,7 @@ class YdlExtractor(QThread):
                 self.errorOccurred.emit(str(e))
 
     def _extract(self) -> None:
-        ydl_opts = {
-            **YDL_DEFAULT_OPTS,
-            "extract_flat": "in_playlist",
-        }
+        ydl_opts = YdlOptsBuilder.build()
 
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             info = ydl.extract_info(self.url, download=False)

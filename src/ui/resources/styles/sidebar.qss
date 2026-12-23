@@ -1,5 +1,5 @@
 #sidebar {
-    border-right: 1px solid #332A42;
+    border-right: 1px solid #332a42;
     background-color: #171320;
 }
 
@@ -12,12 +12,12 @@
 }
 
 #sidebar__toggle-button:hover {
-    background-color: #332A42;
+    background-color: #332a42;
 }
 
 #sidebar__title {
     padding: 0;
-    color: #F4F0FA;
+    color: #f4f0fa;
     font-weight: bold;
     font-size: 18px;
 }
@@ -33,11 +33,11 @@
 }
 
 #sidebar__nav-button:hover {
-    background-color: #332A42;
-    color: #F4F0FA;
+    background-color: #332a42;
+    color: #f4f0fa;
 }
 
 #sidebar__nav-button:checked {
-    background-color: #8B5CF6;
-    color: #F4F0FA;
+    background-color: #8b5cf6;
+    color: #f4f0fa;
 }

@@ -13,4 +13,5 @@ class PageManager(QStackedWidget):
 
     def _init_ui(self) -> None:
         for nav_item in self.navigation_items:
-            self.addWidget(nav_item.page())
+            if nav_item:
+                self.addWidget(nav_item.page())

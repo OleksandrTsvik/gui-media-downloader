@@ -9,7 +9,7 @@ from .ydl_opts_builder import YdlOptsBuilder
 class YdlUtils:
     @classmethod
     def estimate_filesize(cls, info: dict, options: MediaOptions) -> int:
-        ydl_opts = YdlOptsBuilder.build(options)
+        ydl_opts = YdlOptsBuilder.build_from_options(options)
 
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
             processed = ydl.process_ie_result(info, download=False)

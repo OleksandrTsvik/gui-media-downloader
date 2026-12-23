@@ -2,6 +2,8 @@ import shutil
 import sys
 from pathlib import Path
 
+import browsers
+
 
 BUNDLE_DIR = Path(sys._MEIPASS) if hasattr(sys, "_MEIPASS") else Path(__file__).resolve().parents[2]
 
@@ -55,3 +57,7 @@ def get_ffmpeg_location() -> str | None:
         return str(Path(system_ffmpeg).parent)
 
     return None
+
+
+def get_installed_browsers() -> list[str]:
+    return [browser.get("browser_type") for browser in browsers.browsers()]

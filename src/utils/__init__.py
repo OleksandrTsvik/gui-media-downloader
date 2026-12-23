@@ -3,7 +3,7 @@ from .env_utils import getenv, getenv_bool, getenv_float, getenv_int
 from .file_utils import estimate_file_size, estimate_video_size
 from .humanize import humanize_byte_rate, humanize_bytes
 from .qt_utils import get_stylesheet
-from .system_utils import get_ffmpeg_location, get_node_location, get_platform_info, get_src_path
+from .system_utils import get_ffmpeg_location, get_installed_browsers, get_node_location, get_platform_info, get_src_path
 from .type_converters_utils import parse_float, parse_int, seconds_to_time, time_to_seconds
 from .url_utils import (
     extract_file_extension_from_url,
@@ -33,6 +33,7 @@ __all__ = [
     "extract_file_extension_from_url",
     "extract_query_params",
     "get_ffmpeg_location",
+    "get_installed_browsers",
     "get_node_location",
     "get_platform_info",
     "get_src_path",

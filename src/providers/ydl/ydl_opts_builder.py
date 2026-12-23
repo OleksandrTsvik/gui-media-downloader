@@ -1,7 +1,7 @@
 import os
 
-from config import YDL_DEFAULT_OPTS
 from models import MediaOptions, MediaType
+from settings import YDL_DEFAULT_OPTS, settings
 
 
 VIDEO_OUTTMPL = "%(title)s.%(ext)s"
@@ -10,8 +10,23 @@ AUDIO_OUTTMPL = "%(track,title)s - %(artist,uploader)s.%(ext)s"
 
 class YdlOptsBuilder:
     @classmethod
-    def build(cls, options: MediaOptions) -> dict:
+    def build(cls) -> dict:
         ydl_opts = {**YDL_DEFAULT_OPTS}
+
+        if settings.use_download_throttling:
+            ydl_opts["sleep_interval"] = settings.sleep_interval
+            ydl_opts["max_sleep_interval"] = settings.max_sleep_interval
+            ydl_opts["sleep_interval_requests"] = settings.sleep_interval_requests
+            ydl_opts["ratelimit"] = settings.rate_limit
+
+        if settings.use_cookies_from_browser and settings.cookies_from_browser:
+            ydl_opts["cookiesfrombrowser"] = (settings.cookies_from_browser, None, None, None)
+
+        return ydl_opts
+
+    @classmethod
+    def build_from_options(cls, options: MediaOptions) -> dict:
+        ydl_opts = cls.build()
 
         match options.media_type:
             case MediaType.VIDEO:

@@ -54,7 +54,7 @@ class YdlDownloader(QThread):
     def _build_ydl_opts(self) -> dict:
         os.makedirs(self.options.output_dir, exist_ok=True)
 
-        ydl_opts = YdlOptsBuilder.build(self.options)
+        ydl_opts = YdlOptsBuilder.build_from_options(self.options)
 
         ydl_opts["progress_hooks"] = [self._progress_hook]
 

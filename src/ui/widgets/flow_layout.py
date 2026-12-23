@@ -1,4 +1,4 @@
-from PySide6.QtCore import QMargins, QPoint, QRect, QSize, Qt
+from PySide6.QtCore import QPoint, QRect, QSize, Qt
 from PySide6.QtWidgets import QLayout, QLayoutItem, QSizePolicy
 
 
@@ -7,7 +7,7 @@ class FlowLayout(QLayout):
         super().__init__(parent)
 
         if parent is not None:
-            self.setContentsMargins(QMargins(0, 0, 0, 0))
+            self.setContentsMargins(0, 0, 0, 0)
 
         self._item_list: list[QLayoutItem] = []
 

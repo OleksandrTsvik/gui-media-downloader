@@ -29,13 +29,13 @@ class Segmented[TValue](QFrame):
 
         self.set_options(options, default_value)
 
-    def _init_widget(self) -> None:
-        self.setObjectName("segmented")
-
     def _init_state(self):
         self._options: list[SegmentedOption[TValue]] = []
         self._buttons: list[QToolButton] = []
         self._current_value = None
+
+    def _init_widget(self) -> None:
+        self.setObjectName("segmented")
 
     def _init_ui(self) -> None:
         self._layout = QHBoxLayout(self)

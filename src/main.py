@@ -3,7 +3,7 @@ import sys
 from PySide6.QtCore import QDir
 from PySide6.QtWidgets import QApplication
 
-from config import ICONS_DIR, STYLES_DIR
+from settings import ICONS_DIR, STYLES_DIR
 from ui import MainWindow
 from utils import get_stylesheet
 

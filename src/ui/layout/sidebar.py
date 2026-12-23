@@ -7,6 +7,7 @@ from ui import QIcons
 
 class Sidebar(QFrame):
     pageChanged = Signal(int)
+    collapsed = Signal(bool)
 
     EXPANDED_WIDTH = 220
     COLLAPSED_WIDTH = 48
@@ -42,13 +43,19 @@ class Sidebar(QFrame):
         header = self._create_header()
         layout.addWidget(header)
 
-        for index, nav_item in enumerate(self.navigation_items):
+        index = 0
+
+        for nav_item in self.navigation_items:
+            if not nav_item:
+                layout.addStretch()
+                continue
+
             button = self._create_nav_button(nav_item, index)
 
             layout.addWidget(button)
             self.buttons.append(button)
 
-        layout.addStretch()
+            index += 1
 
         self.set_active_page(0)
 
@@ -96,6 +103,8 @@ class Sidebar(QFrame):
 
         # Update toggle icon
         self._update_toggle_icon()
+
+        self.collapsed.emit(self.is_collapsed)
 
     def _create_title(self) -> QLabel:
         title = QLabel("Media Downloader")

@@ -2,7 +2,7 @@ from dataclasses import dataclass
 
 from PySide6.QtGui import QIcon
 
-from config import ICONS_DIR
+from settings import ICONS_DIR
 
 
 def load_icon(filename: str) -> QIcon:
@@ -21,6 +21,7 @@ class QIcons:
 
     DOWNLOAD = load_icon("download.svg")
     HISTORY = load_icon("history.svg")
+    SETTINGS = load_icon("settings.svg")
 
     CLEAR = load_icon("x.svg")
     SEARCH = load_icon("search.svg")
