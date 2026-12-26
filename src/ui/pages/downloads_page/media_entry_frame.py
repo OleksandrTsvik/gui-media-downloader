@@ -1,5 +1,5 @@
 from PySide6.QtCore import Qt
-from PySide6.QtGui import QIcon
+from PySide6.QtGui import QIcon, QMouseEvent
 from PySide6.QtWidgets import QCheckBox, QFrame, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 
 from models import MediaEntry
@@ -11,26 +11,37 @@ from utils import seconds_to_time
 class MediaEntryFrame(QFrame):
     entry: MediaEntry
 
-    def __init__(self, entry: MediaEntry, parent=None):
+    def __init__(
+        self,
+        entry: MediaEntry,
+        playlist_position: int | None = None,
+        parent=None,
+    ):
         super().__init__(parent)
 
         self.entry = entry
 
         self._init_widget()
-        self._init_ui(is_playlist=entry and entry.is_playlist())
+        self._init_ui()
         self._init_events()
 
-        self.set_info(entry)
+        self.set_info(entry, playlist_position)
 
     def _init_widget(self) -> None:
         self.setObjectName("media-entry")
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
+
+        if self.is_playlist():
+            self.setCursor(Qt.CursorShape.PointingHandCursor)
+
         self.hide()
 
-    def _init_ui(self, is_playlist: bool) -> None:
+    def _init_ui(self) -> None:
         main_layout = QHBoxLayout(self)
         main_layout.setContentsMargins(14, 14, 14, 14)
         main_layout.setSpacing(20)
+
+        is_playlist = self.is_playlist()
 
         self._checkbox = self._create_checkbox(is_playlist, is_playlist)
         self._thumbnail = self._create_thumbnail()
@@ -99,10 +110,14 @@ class MediaEntryFrame(QFrame):
         self._date_label = QLabel()
         self._date_widget = self._create_metadata_widget(QIcons.CALENDAR, self._date_label)
 
+        self._playlist_position_label = QLabel()
+        self._playlist_position_widget = self._create_metadata_widget(QIcons.HASH, self._playlist_position_label)
+
         metadata_layout.addWidget(self._channel_widget)
         metadata_layout.addWidget(self._views_widget)
         metadata_layout.addWidget(self._likes_widget)
         metadata_layout.addWidget(self._date_widget)
+        metadata_layout.addWidget(self._playlist_position_widget)
 
         return metadata_layout
 
@@ -126,9 +141,10 @@ class MediaEntryFrame(QFrame):
         return widget
 
     def _init_events(self) -> None:
-        self._checkbox.toggled.connect(self._on_checkbox_toggled)
+        self._checkbox.toggled.connect(self._toggle_checkbox)
 
-    def _on_checkbox_toggled(self, checked: bool) -> None:
+    def _toggle_checkbox(self, checked: bool) -> None:
+        self._checkbox.setChecked(checked)
         self.setProperty("selected", checked)
 
         self.style().unpolish(self)
@@ -142,7 +158,10 @@ class MediaEntryFrame(QFrame):
     def is_selected(self) -> bool:
         return self._checkbox.isChecked()
 
-    def set_info(self, entry: MediaEntry) -> None:
+    def is_playlist(self) -> bool:
+        return self.entry and self.entry.is_playlist()
+
+    def set_info(self, entry: MediaEntry, playlist_position: int | None = None) -> None:
         if not entry:
             self.hide()
             return
@@ -156,6 +175,7 @@ class MediaEntryFrame(QFrame):
         self._set_views(entry.view_count)
         self._set_likes(entry.like_count)
         self._set_date(entry.upload_date)
+        self._set_playlist_position(playlist_position)
 
         self.show()
 
@@ -198,6 +218,13 @@ class MediaEntryFrame(QFrame):
         else:
             self._date_widget.hide()
 
+    def _set_playlist_position(self, position: int | None) -> None:
+        if position:
+            self._playlist_position_label.setText(str(position))
+            self._playlist_position_widget.show()
+        else:
+            self._playlist_position_widget.hide()
+
     def _update_duration_position(self) -> None:
         margin = 6
 
@@ -207,3 +234,9 @@ class MediaEntryFrame(QFrame):
             self._thumbnail.width() - self._duration_label.width() - margin,
             self._thumbnail.height() - self._duration_label.height() - margin,
         )
+
+    def mousePressEvent(self, event: QMouseEvent):
+        if self.is_playlist() and event.button() == Qt.MouseButton.LeftButton:
+            self._toggle_checkbox(not self.is_selected())
+
+        return super().mousePressEvent(event)

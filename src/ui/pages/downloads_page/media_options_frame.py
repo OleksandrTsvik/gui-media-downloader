@@ -1,10 +1,9 @@
-import os
-
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtWidgets import QComboBox, QFileDialog, QFrame, QLabel, QPushButton, QVBoxLayout, QWidget
 
 from models import MediaAudioOptions, MediaFormat, MediaInfo, MediaOptions, MediaType, MediaVideoOptions
 from providers import YdlUtils
+from settings import settings
 from ui import QIcons
 from ui.widgets import FlowLayout, Segmented, SegmentedOption
 from utils import humanize_bytes, one
@@ -110,9 +109,7 @@ class MediaOptionsFrame(QFrame):
         )
 
     def _create_browse_button(self) -> QPushButton:
-        default_path = os.path.join(os.path.expanduser("~"), "Downloads")
-
-        button = QPushButton(default_path)
+        button = QPushButton(settings.default_output_dir)
         button.setObjectName("media-options__path-button")
         button.setIcon(QIcons.FOLDER)
 

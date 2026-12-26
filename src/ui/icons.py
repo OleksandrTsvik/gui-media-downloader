@@ -31,6 +31,7 @@ class QIcons:
     EYE = load_icon("eye.svg")
     HEART = load_icon("heart.svg")
     CALENDAR = load_icon("calendar.svg")
+    HASH = load_icon("hash.svg")
 
     VIDEO = load_icon("video.svg")
     AUDIO = load_icon("audio.svg")

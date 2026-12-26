@@ -44,8 +44,8 @@ class PlaylistMediaWidget(QWidget):
     def _create_media_entries(self) -> list[MediaEntryFrame]:
         media_entries = []
 
-        for entry in self.info.playlist:
-            media_entry = MediaEntryFrame(entry, parent=self)
+        for index, entry in enumerate(self.info.playlist):
+            media_entry = MediaEntryFrame(entry, playlist_position=index + 1, parent=self)
             media_entries.append(media_entry)
 
         return media_entries
