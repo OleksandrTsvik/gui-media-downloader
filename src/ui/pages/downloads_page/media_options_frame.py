@@ -1,11 +1,21 @@
 from PySide6.QtCore import Qt, Signal
-from PySide6.QtWidgets import QComboBox, QFileDialog, QFrame, QLabel, QPushButton, QVBoxLayout, QWidget
+from PySide6.QtWidgets import (
+    QComboBox,
+    QFileDialog,
+    QFrame,
+    QHBoxLayout,
+    QLabel,
+    QPushButton,
+    QSpinBox,
+    QVBoxLayout,
+    QWidget,
+)
 
 from models import MediaAudioOptions, MediaFormat, MediaInfo, MediaOptions, MediaType, MediaVideoOptions
 from providers import YdlUtils
 from settings import settings
 from ui import QIcons
-from ui.widgets import FlowLayout, Segmented, SegmentedOption
+from ui.widgets import Button, FlowLayout, Segmented, SegmentedOption
 from utils import humanize_bytes, one
 
 
@@ -34,6 +44,7 @@ class MediaOptionsFrame(QFrame):
     info: MediaInfo
 
     optionsChanged = Signal(object)
+    playlistRangeChanged = Signal(bool, int, int)
 
     def __init__(self, info: MediaInfo, parent=None):
         super().__init__(parent)
@@ -68,6 +79,8 @@ class MediaOptionsFrame(QFrame):
         self._audio_extension = QComboBox()
         self._audio_codec = QComboBox()
 
+        self._playlist_range = self._create_playlist_range()
+        self._selected_playlist_range = self._create_selected_playlist_range()
         self._browse_button = self._create_browse_button()
         self._filesize = self._create_filesize()
 
@@ -81,6 +94,8 @@ class MediaOptionsFrame(QFrame):
         self._audio_extension_container = self._create_option_container(self._audio_extension, "ext")
         self._audio_codec_container = self._create_option_container(self._audio_codec, "acodec")
 
+        self._playlist_range_container = self._create_option_container(self._playlist_range, "Playlist range")
+        self._selected_playlist_range_container = self._create_option_container(self._selected_playlist_range, "Selected")
         self._browse_button_container = self._create_option_container(self._browse_button, "Save to")
         self._filesize_container = self._create_option_container(self._filesize, "Estimated size")
 
@@ -94,6 +109,8 @@ class MediaOptionsFrame(QFrame):
         options_layout.addWidget(self._audio_extension_container)
         options_layout.addWidget(self._audio_codec_container)
 
+        options_layout.addWidget(self._playlist_range_container)
+        options_layout.addWidget(self._selected_playlist_range_container)
         options_layout.addWidget(self._browse_button_container)
         options_layout.addWidget(self._filesize_container)
 
@@ -108,6 +125,42 @@ class MediaOptionsFrame(QFrame):
             default_value=MediaType.VIDEO,
         )
 
+    def _create_playlist_range(self) -> QWidget:
+        layout = QHBoxLayout()
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(5)
+
+        self._playlist_range_start = QSpinBox()
+        self._playlist_range_start.setObjectName("playlist_range__spinbox")
+        self._playlist_range_start.lineEdit().setTextMargins(5, 0, 0, 0)
+
+        self._playlist_range_stop = QSpinBox()
+        self._playlist_range_stop.setObjectName("playlist_range__spinbox")
+        self._playlist_range_stop.lineEdit().setTextMargins(5, 0, 0, 0)
+
+        self._playlist_range_button = Button()
+        self._playlist_range_button.setObjectName("playlist_range__button")
+        self._playlist_range_button.setCheckable(True)
+        self._playlist_range_button.setChecked(True)
+        self._playlist_range_button.setCssClass("button--outlined", "button--icon")
+        self._playlist_range_button.setIcon(QIcons.MINUS)
+
+        layout.addWidget(self._playlist_range_start)
+        layout.addWidget(QLabel("-"))
+        layout.addWidget(self._playlist_range_stop)
+        layout.addWidget(self._playlist_range_button)
+
+        widget = QWidget()
+        widget.setLayout(layout)
+
+        return widget
+
+    def _create_selected_playlist_range(self) -> QLabel:
+        label = QLabel()
+        label.setObjectName("media-options__text")
+
+        return label
+
     def _create_browse_button(self) -> QPushButton:
         button = QPushButton(settings.default_output_dir)
         button.setObjectName("media-options__path-button")
@@ -117,7 +170,7 @@ class MediaOptionsFrame(QFrame):
 
     def _create_filesize(self) -> QLabel:
         label = QLabel()
-        label.setObjectName("media-options__filesize")
+        label.setObjectName("media-options__text")
 
         return label
 
@@ -151,6 +204,7 @@ class MediaOptionsFrame(QFrame):
         self._video_codec.currentIndexChanged.connect(self._emit_options_changed)
         self._audio_codec.currentIndexChanged.connect(self._emit_options_changed)
 
+        self._playlist_range_button.toggled.connect(self._on_playlist_range_toggled)
         self._browse_button.clicked.connect(self._on_browse_button_clicked)
 
     def _init_cursor_pointers(self) -> None:
@@ -231,6 +285,14 @@ class MediaOptionsFrame(QFrame):
 
         return self._audio_codec.currentData()
 
+    def _on_playlist_range_toggled(self, checked: bool) -> None:
+        self._playlist_range_button.setIcon(QIcons.MINUS if checked else QIcons.PLUS)
+
+        start = self._playlist_range_start.value()
+        stop = self._playlist_range_stop.value()
+
+        self.playlistRangeChanged.emit(checked, min(start, stop), max(start, stop))
+
     def _on_browse_button_clicked(self) -> None:
         directory = QFileDialog.getExistingDirectory(
             self,
@@ -288,7 +350,12 @@ class MediaOptionsFrame(QFrame):
         )
         self._update_audio_codecs(audio_formats)
 
+        self._update_playlist_range()
+
         self.show()
+
+    def set_selected_playlist_range(self, selected_count: int, total: int) -> None:
+        self._selected_playlist_range.setText(f"{selected_count} / {total}")
 
     def _update_video_qualities(self, formats: list[MediaFormat], fallback_qualities: list[int] | None = None) -> None:
         self._video_quality.clear()
@@ -386,3 +453,20 @@ class MediaOptionsFrame(QFrame):
             self._filesize_container.show()
         else:
             self._filesize_container.hide()
+
+    def _update_playlist_range(self) -> None:
+        if not self.info.is_playlist():
+            self._selected_playlist_range_container.hide()
+            self._playlist_range_container.hide()
+            return
+
+        self._selected_playlist_range_container.show()
+        self._playlist_range_container.show()
+
+        total_entries = len(self.info.playlist)
+
+        self._playlist_range_start.setRange(1, total_entries)
+        self._playlist_range_stop.setRange(1, total_entries)
+
+        self._playlist_range_stop.setValue(total_entries)
+        self.set_selected_playlist_range(total_entries, total_entries)

@@ -51,19 +51,36 @@ class PlaylistMediaWidget(QWidget):
         return media_entries
 
     def _init_events(self) -> None:
-        self.download_panel.downloadRequested.connect(self.on_download_requested)
-        self.download_panel.cancelRequested.connect(self.on_cancel_requested)
-        self.download_panel.openOutputDirRequested.connect(self.on_open_output_dir_requested)
+        self.media_options.playlistRangeChanged.connect(self._on_playlist_range_changed)
 
-    def on_download_requested(self) -> None:
+        for media_entry in self.media_entries:
+            media_entry.checkboxToggled.connect(self._update_selected_playlist_range)
+
+        self.download_panel.downloadRequested.connect(self._on_download_requested)
+        self.download_panel.cancelRequested.connect(self._on_cancel_requested)
+        self.download_panel.openOutputDirRequested.connect(self._on_open_output_dir_requested)
+
+    def _on_playlist_range_changed(self, checked: bool, start: int, stop: int) -> None:
+        for i in range(start - 1, stop):
+            self.media_entries[i].set_selected(checked)
+
+        self._update_selected_playlist_range()
+
+    def _update_selected_playlist_range(self) -> None:
+        selected_count = sum(entry.is_selected() for entry in self.media_entries)
+
+        self.media_options.set_selected_playlist_range(selected_count, len(self.media_entries))
+        self.download_panel.set_enabled_download_button(bool(selected_count))
+
+    def _on_download_requested(self) -> None:
         self.downloader = YdlDownloader(self.media_options.get_selected_options(), self.get_url_list())
 
-        self.downloader.progressChanged.connect(self.on_progress_changed)
-        self.downloader.statusChanged.connect(self.on_status_сhanged)
-        self.downloader.downloadFinished.connect(self.on_download_finished)
-        self.downloader.errorOccurred.connect(self.on_error_occurred)
-        self.downloader.cancelled.connect(self.on_cancelled)
-        self.downloader.finished.connect(self.on_finished)
+        self.downloader.progressChanged.connect(self._on_progress_changed)
+        self.downloader.statusChanged.connect(self._on_status_сhanged)
+        self.downloader.downloadFinished.connect(self._on_download_finished)
+        self.downloader.errorOccurred.connect(self._on_error_occurred)
+        self.downloader.cancelled.connect(self._on_cancelled)
+        self.downloader.finished.connect(self._on_finished)
 
         self.download_panel.set_downloading()
         self.downloader.start()
@@ -71,35 +88,35 @@ class PlaylistMediaWidget(QWidget):
     def get_url_list(self) -> list[str]:
         return [media_entry.get_url() for media_entry in self.media_entries if media_entry.is_selected()]
 
-    def on_progress_changed(self, progress: DownloadProgress) -> None:
+    def _on_progress_changed(self, progress: DownloadProgress) -> None:
         self.download_panel.set_progress(progress)
 
-    def on_status_сhanged(self, status: str) -> None:
+    def _on_status_сhanged(self, status: str) -> None:
         self.download_panel.set_status(status)
 
-    def on_download_finished(self, directory: str) -> None:
+    def _on_download_finished(self, directory: str) -> None:
         self.download_panel.set_finished()
 
         ToastNotification.success("Done", f"Saved to folder:\n{directory}")
 
-    def on_error_occurred(self, message) -> None:
+    def _on_error_occurred(self, message) -> None:
         self.download_panel.set_idle()
 
         ToastNotification.error("Error", message)
 
-    def on_cancelled(self) -> None:
+    def _on_cancelled(self) -> None:
         self.download_panel.set_idle()
 
         ToastNotification.warning("Cancelled", "The operation was cancelled")
 
-    def on_finished(self) -> None:
+    def _on_finished(self) -> None:
         self.downloader = None
 
-    def on_cancel_requested(self) -> None:
+    def _on_cancel_requested(self) -> None:
         if self.downloader:
             self.downloader.cancel()
 
-    def on_open_output_dir_requested(self) -> None:
+    def _on_open_output_dir_requested(self) -> None:
         output_path = Path(self.media_options.get_output_dir())
 
         if output_path.is_file():

@@ -28,10 +28,10 @@ For development setup, dependency management, and build instructions, see [setup
 
 > [!WARNING]
 >
-> This project is in no way affiliated with, authorized, maintained, or endorsed by YouTube, Google, Meta (including Facebook and Instagram), TikTok, or any other third-party platforms or their affiliates and subsidiaries. It is an independent and unofficial project. Use it at your own risk.
+> This is an independent, unofficial project and is not affiliated with, endorsed by, or sponsored by YouTube, Google, Meta, TikTok, or any other third-party platform.
 >
-> This project is intended for downloading content that you own, have permission to download, or that is otherwise legally available for download. Users are solely responsible for ensuring that their use of this software complies with the Terms of Service of the respective platforms, applicable copyright laws, and other relevant regulations.
+> This software is intended for downloading content that you own, have permission to download, or are otherwise legally allowed to access. Users are responsible for complying with applicable laws, copyright regulations, and the Terms of Service of the platforms they use.
 >
-> The developers do not encourage or condone copyright infringement, unauthorized distribution, or any misuse of this software.
+> The project does not encourage copyright infringement or unauthorized distribution of content.
 >
-> This project is licensed under the MIT License. Refer to the [LICENSE](LICENSE) file for more information.
+> This project is licensed under the [MIT License](LICENSE).

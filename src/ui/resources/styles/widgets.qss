@@ -84,6 +84,7 @@ QPushButton[cssClass~="button--danger"]:disabled {
 
 /* ===== QLineEdit, QDoubleSpinBox, QComboBox ===== */
 QLineEdit,
+QSpinBox,
 QDoubleSpinBox,
 QComboBox {
   border: 1px solid #332a42;
@@ -94,11 +95,13 @@ QComboBox {
 }
 
 QLineEdit:focus,
+QSpinBox:focus,
 QDoubleSpinBox:focus {
 	border-color: #8b5cf6;
 }
 
 QLineEdit:disabled,
+QSpinBox:disabled,
 QDoubleSpinBox:disabled,
 QComboBox:disabled {
   border: 1px solid #332a42;
@@ -107,6 +110,7 @@ QComboBox:disabled {
 }
 
 /* ===== QDoubleSpinBox ===== */
+QSpinBox,
 QDoubleSpinBox {
   font-size: 13px;
 }

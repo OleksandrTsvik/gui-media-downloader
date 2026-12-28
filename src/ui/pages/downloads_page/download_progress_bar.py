@@ -74,7 +74,7 @@ class DownloadProgressBar(QWidget):
     def set_progress(self, progress: DownloadProgress) -> None:
         self._set_percent(progress.percent)
         self._set_entries(progress.current_entry, progress.total_entries)
-        self._set_downloaded(progress.total_bytes, progress.downloaded_bytes)
+        self._set_downloaded(progress.downloaded_bytes, progress.total_bytes)
         self._set_eta(progress.eta)
         self._set_speed(progress.speed)
 
@@ -92,7 +92,7 @@ class DownloadProgressBar(QWidget):
         else:
             self._entries_label.hide()
 
-    def _set_downloaded(self, total_bytes: float | None, downloaded_bytes: float | None) -> None:
+    def _set_downloaded(self, downloaded_bytes: float | None, total_bytes: float | None) -> None:
         total_text = humanize_bytes(total_bytes, "Unknown")
         downloaded_text = humanize_bytes(downloaded_bytes)
 

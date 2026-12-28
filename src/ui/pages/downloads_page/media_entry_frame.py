@@ -1,4 +1,4 @@
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QIcon, QMouseEvent
 from PySide6.QtWidgets import QCheckBox, QFrame, QHBoxLayout, QLabel, QSizePolicy, QVBoxLayout, QWidget
 
@@ -10,6 +10,8 @@ from utils import seconds_to_time
 
 class MediaEntryFrame(QFrame):
     entry: MediaEntry
+
+    checkboxToggled = Signal(bool)
 
     def __init__(
         self,
@@ -151,6 +153,7 @@ class MediaEntryFrame(QFrame):
         self.style().polish(self)
 
         self.update()
+        self.checkboxToggled.emit(checked)
 
     def get_url(self) -> str:
         return self.entry.url
@@ -178,6 +181,9 @@ class MediaEntryFrame(QFrame):
         self._set_playlist_position(playlist_position)
 
         self.show()
+
+    def set_selected(self, selected: bool) -> None:
+        self._checkbox.setChecked(selected)
 
     def _set_duration(self, duration: int | None) -> None:
         if duration_text := seconds_to_time(duration):

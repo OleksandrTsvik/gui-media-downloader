@@ -77,7 +77,7 @@
 	background-color: #171320;
 }
 
-#media-options__filesize {
+#media-options__text {
   border: 1px solid #332a42;
   border-radius: 5px;
   background-color: #211b2d;
@@ -123,6 +123,16 @@
 #download_progress_bar__progress_bar::chunk {
   border-radius: 3px;
   background-color: #8b5cf6;
+}
+
+/* ===== PlaylistRange ===== */
+#playlist_range__spinbox {
+  font-size: 11px;
+}
+
+#playlist_range__button {
+	width: 32px;
+	height: 32px;
 }
 
 /* ===== SettingsPage ===== */
