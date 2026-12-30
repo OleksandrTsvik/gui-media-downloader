@@ -6,7 +6,7 @@ from ui.widgets import Switch
 from ..base_page import BasePage
 from .cookies_from_browser import CookiesFromBrowser
 from .default_output_dir import DefaultOutputDir
-from .setting_wrapper import SettingWrapper
+from .setting_element import SettingElement
 
 
 class SettingsPage(BasePage):
@@ -27,14 +27,14 @@ class SettingsPage(BasePage):
 
         self.default_output_dir = DefaultOutputDir()
 
-        self.use_cookies_from_browser = SettingWrapper(Switch(), "Use browser cookies")
-        self.cookies_from_browser = SettingWrapper(CookiesFromBrowser(), "Browser")
+        self.use_cookies_from_browser = SettingElement(Switch(), "Use browser cookies")
+        self.cookies_from_browser = SettingElement(CookiesFromBrowser(), "Browser")
 
-        self.use_download_throttling = SettingWrapper(Switch(), "Use download throttling")
-        self.sleep_interval = SettingWrapper(QDoubleSpinBox(), "Minimum sleep interval (s)")
-        self.max_sleep_interval = SettingWrapper(QDoubleSpinBox(), "Maximum sleep interval (s)")
-        self.sleep_interval_requests = SettingWrapper(QDoubleSpinBox(), "Sleep interval between requests (s)")
-        self.rate_limit = SettingWrapper(QDoubleSpinBox(), "Maximum download speed (B/s)")
+        self.use_download_throttling = SettingElement(Switch(), "Use download throttling")
+        self.sleep_interval = SettingElement(QDoubleSpinBox(), "Minimum sleep interval (s)")
+        self.max_sleep_interval = SettingElement(QDoubleSpinBox(), "Maximum sleep interval (s)")
+        self.sleep_interval_requests = SettingElement(QDoubleSpinBox(), "Sleep interval between requests (s)")
+        self.rate_limit = SettingElement(QDoubleSpinBox(), "Maximum download speed (B/s)")
 
         self.content_layout.addWidget(self.default_output_dir)
 
@@ -53,37 +53,37 @@ class SettingsPage(BasePage):
         self.default_output_dir.set_directory(settings.default_output_dir)
 
         self._toggle_use_cookies_from_browser(settings.use_cookies_from_browser)
-        self.cookies_from_browser.component.set_browser(settings.cookies_from_browser)
+        self.cookies_from_browser.element.set_browser(settings.cookies_from_browser)
 
         self._toggle_use_download_throttling(settings.use_download_throttling)
-        self.sleep_interval.component.setValue(settings.sleep_interval)
-        self.max_sleep_interval.component.setValue(settings.max_sleep_interval)
-        self.sleep_interval_requests.component.setValue(settings.sleep_interval_requests)
-        self.rate_limit.component.setValue(settings.rate_limit)
+        self.sleep_interval.element.setValue(settings.sleep_interval)
+        self.max_sleep_interval.element.setValue(settings.max_sleep_interval)
+        self.sleep_interval_requests.element.setValue(settings.sleep_interval_requests)
+        self.rate_limit.element.setValue(settings.rate_limit)
 
     def _init_events(self) -> None:
         self.default_output_dir.changed.connect(self._on_default_output_dir_changed)
 
-        self.use_cookies_from_browser.component.toggled.connect(self._toggle_use_cookies_from_browser)
-        self.cookies_from_browser.component.changed.connect(self._on_cookies_from_browser_changed)
+        self.use_cookies_from_browser.element.toggled.connect(self._toggle_use_cookies_from_browser)
+        self.cookies_from_browser.element.changed.connect(self._on_cookies_from_browser_changed)
 
-        self.use_download_throttling.component.toggled.connect(self._toggle_use_download_throttling)
-        self.sleep_interval.component.valueChanged.connect(self._on_sleep_interval_changed)
-        self.max_sleep_interval.component.valueChanged.connect(self._on_max_sleep_interval_changed)
-        self.sleep_interval_requests.component.valueChanged.connect(self._on_sleep_interval_requests_changed)
-        self.rate_limit.component.valueChanged.connect(self._on_rate_limit_changed)
+        self.use_download_throttling.element.toggled.connect(self._toggle_use_download_throttling)
+        self.sleep_interval.element.valueChanged.connect(self._on_sleep_interval_changed)
+        self.max_sleep_interval.element.valueChanged.connect(self._on_max_sleep_interval_changed)
+        self.sleep_interval_requests.element.valueChanged.connect(self._on_sleep_interval_requests_changed)
+        self.rate_limit.element.valueChanged.connect(self._on_rate_limit_changed)
 
     def _on_default_output_dir_changed(self, directory: str) -> None:
         settings.default_output_dir = directory
 
     def _toggle_use_cookies_from_browser(self, checked: bool) -> None:
-        self.use_cookies_from_browser.component.setChecked(checked)
+        self.use_cookies_from_browser.element.setChecked(checked)
         self.cookies_from_browser.setEnabled(checked)
 
         settings.use_cookies_from_browser = checked
 
     def _toggle_use_download_throttling(self, checked: bool) -> None:
-        self.use_download_throttling.component.setChecked(checked)
+        self.use_download_throttling.element.setChecked(checked)
 
         self.sleep_interval.setEnabled(checked)
         self.max_sleep_interval.setEnabled(checked)

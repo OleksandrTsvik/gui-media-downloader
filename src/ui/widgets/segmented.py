@@ -13,7 +13,7 @@ class SegmentedOption[TValue]:
 
 
 class Segmented[TValue](QFrame):
-    valueChanged = Signal(object)
+    changed = Signal(object)
 
     def __init__(
         self,
@@ -32,7 +32,7 @@ class Segmented[TValue](QFrame):
     def _init_state(self):
         self._options: list[SegmentedOption[TValue]] = []
         self._buttons: list[QToolButton] = []
-        self._current_value = None
+        self._value = None
 
     def _init_widget(self) -> None:
         self.setObjectName("segmented")
@@ -63,7 +63,7 @@ class Segmented[TValue](QFrame):
             self._buttons.append(button)
 
         if not options:
-            self._current_value = None
+            self._value = None
             return
 
         selected_value = default_value
@@ -71,7 +71,7 @@ class Segmented[TValue](QFrame):
         if not any(option.value == selected_value for option in options):
             selected_value = options[0].value
 
-        self.set_current_value(selected_value, emit=False)
+        self.set_value(selected_value, emit=False)
 
     def _create_button(self, option: SegmentedOption[TValue]) -> QToolButton:
         button = QToolButton()
@@ -104,19 +104,19 @@ class Segmented[TValue](QFrame):
 
         value = self._options[button_id].value
 
-        self._current_value = value
-        self.valueChanged.emit(value)
+        self._value = value
+        self.changed.emit(value)
 
-    def current_value(self) -> TValue:
-        return self._current_value
+    def value(self) -> TValue:
+        return self._value
 
-    def set_current_value(self, value: TValue, emit=True) -> None:
+    def set_value(self, value: TValue, emit=True) -> None:
         for index, option in enumerate(self._options):
             if option.value == value:
                 self._buttons[index].setChecked(True)
-                self._current_value = value
+                self._value = value
 
                 if emit:
-                    self.valueChanged.emit(value)
+                    self.changed.emit(value)
 
                 return

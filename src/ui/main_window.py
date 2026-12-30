@@ -2,7 +2,7 @@ from PySide6.QtCore import Qt
 from PySide6.QtWidgets import QAbstractButton, QComboBox, QMainWindow, QWidget
 
 from settings import settings
-from ui.icons import QIcons
+from ui import QIcons
 from ui.layout import MainLayout
 
 

@@ -21,7 +21,7 @@ class Thumbnail(QLabel):
         self._reply = None
 
         self._spinner = Spinner(self, size=32, thickness=2.0, interval=20, step=15)
-        self.network_manager = QNetworkAccessManager(self)
+        self._network_manager = QNetworkAccessManager(self)
 
     def _init_ui(self) -> None:
         self.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -43,7 +43,7 @@ class Thumbnail(QLabel):
 
         request_id = self._request_id
         request = QNetworkRequest(QUrl(url))
-        reply = self.network_manager.get(request)
+        reply = self._network_manager.get(request)
         self._reply = reply
 
         reply.finished.connect(lambda r=reply, rid=request_id: self._on_loaded(r, rid))
@@ -86,6 +86,7 @@ class Thumbnail(QLabel):
 
     def show_placeholder(self):
         self.setPixmap(QPixmap())
+        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.setText(self._placeholder)
 
     def _show_thumbnail(self, pixmap: QPixmap):

@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from models import MediaFormat, MediaInfo, MediaPlaylistEntry
+from models import MediaFormat, MediaInfo, PlaylistMediaEntry
 from utils import estimate_file_size, parse_int
 
 
@@ -134,19 +134,20 @@ class YdlInfoParser:
         return None
 
     @classmethod
-    def _parse_playlist(cls, info: dict) -> list[MediaPlaylistEntry] | None:
+    def _parse_playlist(cls, info: dict) -> list[PlaylistMediaEntry] | None:
         if entries := info.get("entries"):
             return [
                 playlist_entry
-                for entry in entries
-                if (playlist_entry := cls._parse_media_playlist_entry(entry)) and playlist_entry.is_available()
+                for index, entry in enumerate(entries)
+                if (playlist_entry := cls._parse_media_playlist_entry(entry, index)) and playlist_entry.is_available()
             ]
 
         return None
 
     @classmethod
-    def _parse_media_playlist_entry(cls, entry: dict) -> MediaPlaylistEntry:
-        return MediaPlaylistEntry(
+    def _parse_media_playlist_entry(cls, entry: dict, index: int) -> PlaylistMediaEntry:
+        return PlaylistMediaEntry(
+            index=index,
             url=cls._parse_url(entry),
             title=cls._parse_title(entry),
             channel=cls._parse_channel(entry),

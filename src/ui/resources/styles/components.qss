@@ -4,14 +4,19 @@
 	font-size: 13px;
 }
 
-/* ===== MediaEntry ===== */
-#media-entry {
+/* ===== MediaComponent ===== */
+#media-component {
   border: 1px solid #332a42;
   border-radius: 12px;
   background-color: #171320;
 }
 
-#media-entry__thumbnail {
+#media-component[selected="true"] {
+  border-color: #426b5a;
+  background-color: #1d2b27;
+}
+
+#media-component__thumbnail {
   border: none;
   border-radius: 8px;
   background-color: #211b2d;
@@ -19,20 +24,7 @@
   font-size: 11px;
 }
 
-#media-entry__title {
-  background: transparent;
-  color: #f4f0fa;
-  font-weight: 600;
-  font-size: 14px;
-}
-
-#media-entry__metadata {
-  background: transparent;
-  color: #a49aaf;
-  font-size: 11px;
-}
-
-#media-entry__duration {
+#media-component__duration {
   border: none;
   border-radius: 5px;
   background-color: #ff0d0b14;
@@ -42,26 +34,35 @@
   font-size: 11px;
 }
 
-#media-entry[selected="true"] {
-  border-color: #426b5a;
-  background-color: #1d2b27;
+/* ===== MetadataLayout ===== */
+#metadata_layout__title {
+  background: transparent;
+  color: #f4f0fa;
+  font-weight: 600;
+  font-size: 14px;
 }
 
-/* ===== MediaOptions ===== */
-#media-options {
+#metadata_layout__element {
+  background: transparent;
+  color: #a49aaf;
+  font-size: 11px;
+}
+
+/* ===== MediaConfig ===== */
+#media-config {
   border: 1px solid #332a42;
   border-radius: 12px;
   background-color: #171320;
 }
 
-#media-options__option-title {
+#config-wrapper__title {
   margin-left: 7px;
   color: #a49aaf;
   font-weight: 500;
   font-size: 11px;
 }
 
-#media-options__path-button {
+#media-config__output-dir-button {
 	border: 1px solid #332a42;
 	background-color: #211b2d;
   padding: 8px;
@@ -69,15 +70,15 @@
   font-weight: 500;
 }
 
-#media-options__path-button:hover {
+#media-config__output-dir-button:hover {
 	background-color: #332a42;
 }
 
-#media-options__path-button:pressed {
+#media-config__output-dir-button:pressed {
 	background-color: #171320;
 }
 
-#media-options__text {
+#media-config__text {
   border: 1px solid #332a42;
   border-radius: 5px;
   background-color: #211b2d;
@@ -136,13 +137,13 @@
 }
 
 /* ===== SettingsPage ===== */
-#setting-wrapper__title {
+#setting-element__title {
   color: #f4f0fa;
   font-weight: 500;
   font-size: 14px;
 }
 
-#setting-wrapper__title:disabled {
+#setting-element__title:disabled {
   color: #a49aaf;
 }
 

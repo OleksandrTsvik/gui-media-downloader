@@ -30,7 +30,7 @@ class DefaultOutputDir(QWidget):
 
     def _init_ui(self) -> None:
         title = QLabel("Default download folder")
-        title.setObjectName("setting-wrapper__title")
+        title.setObjectName("setting-element__title")
 
         self._input = QLineEdit()
         self._input.setReadOnly(True)

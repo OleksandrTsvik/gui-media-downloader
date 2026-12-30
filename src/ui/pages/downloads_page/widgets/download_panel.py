@@ -67,7 +67,7 @@ class DownloadPanel(QWidget):
         self._cancel_button.clicked.connect(self.cancelRequested)
         self._open_output_dir_button.clicked.connect(self.openOutputDirRequested)
 
-    def set_enabled_download_button(self, enabled: bool) -> None:
+    def set_download_button_enabled(self, enabled: bool) -> None:
         self._download_button.setEnabled(enabled)
 
     def set_idle(self) -> None:
